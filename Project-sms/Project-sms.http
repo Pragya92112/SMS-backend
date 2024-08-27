@@ -1,0 +1,6 @@
+@Project_sms_HostAddress = http://localhost:5198
+
+GET {{Project_sms_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
