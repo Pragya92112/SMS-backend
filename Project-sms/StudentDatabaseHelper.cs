@@ -1,4 +1,5 @@
-﻿using System.Data.SqlClient;
+﻿using Project_sms.Data;
+using System.Data.SqlClient;
 
 namespace Project_sms
 {
@@ -62,6 +63,49 @@ namespace Project_sms
                 return false;
             }
         }
+
+
+            // Get Student By Id
+        public async Task<CreateStudent> GetDataByIdAsync(string query, Dictionary<string, object> parameters)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    if (parameters != null)
+                    {
+                        foreach (var param in parameters)
+                        {
+                            command.Parameters.AddWithValue(param.Key, param.Value ?? DBNull.Value);
+                        }
+                    }
+
+                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    {
+                        if (await reader.ReadAsync())
+                        {
+                            var student = new CreateStudent
+                            {
+                                //EnrollmentNo = reader.GetInt32(reader.GetOrdinal("EnrollmentNo")),
+                                Name = reader.GetString(reader.GetOrdinal("Name")),
+                                Age = reader.GetOrdinal("Age"),
+                                Class = reader.GetString(reader.GetOrdinal("Class")),
+                                Section = reader.GetString(reader.GetOrdinal("Section")),
+                                Email = reader.GetString(reader.GetOrdinal("Email")),
+                                Mobile = reader.GetString(reader.GetOrdinal("mobile")),
+                                FatherName = reader.GetString(reader.GetOrdinal("FathersName"))
+                            };
+
+                            return student;
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+
 
 
     }
