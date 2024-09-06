@@ -83,5 +83,67 @@ namespace Project_sms.Controllers
             }
      
         }
+
+
+
+
+
+        [HttpGet("GetStudente/{id}")]
+        public async Task<IActionResult> GetStudentById(int id)
+        {
+            string query = "SELECT * FROM Students WHERE EnrollmentNo = @StudentId";
+            var parameters = new Dictionary<string, object>
+    {
+        { "@StudentId", id }
+    };
+
+            var student = await _databaseHelper.GetDataByIdAsync(query, parameters);
+
+            if (student != null)
+            {
+                return Ok(student);
+            }
+            else
+            {
+                return NotFound("Student not found.");
+            }
+        }
+
+
+        [HttpPut("EditStudent/{id}")]
+        public async Task<IActionResult> EditStudent(int id, [FromBody] CreateStudent Student)
+        {
+            if (Student == null)
+            {
+                return BadRequest("Student data is null.");
+            }
+
+            string query = "UPDATE Students SET Name = @Name, Age = @Age, Class = @Class," +
+                " Section = @Section, Email = @Email, Mobile = @Mobile, @FathersName = FathersName WHERE EnrollmentNo = @StudentId";
+            var parameters = new Dictionary<string, object>
+    {
+        { "@Name", Student.Name },
+        { "@Age", Student.Age },
+        { "@Class", Student.Class },
+        { "@Section", Student.Section },
+        { "@Email", Student.Email },
+        { "@Mobile", Student.Mobile },
+        { "@FathersName", Student.FatherName},
+        { "@StudentId", id }
+    };
+
+
+            bool success = await _databaseHelper.ExecuteNonQueryAsync(query, parameters);
+
+            if (success)
+            {
+                return Ok("Student updated successfully.");
+            }
+            else
+            {
+                return NotFound("Student not found.");
+            }
+        }
+
     }
 }
