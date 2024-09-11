@@ -119,7 +119,7 @@ namespace Project_sms.Controllers
             }
 
             string query = "UPDATE Students SET Name = @Name, Age = @Age, Class = @Class," +
-                " Section = @Section, Email = @Email, Mobile = @Mobile, @FathersName = FathersName WHERE EnrollmentNo = @StudentId";
+                " Section = @Section, Email = @Email, Mobile = @Mobile, FathersName = @FathersName WHERE EnrollmentNo = @StudentId";
             var parameters = new Dictionary<string, object>
     {
         { "@Name", Student.Name },
