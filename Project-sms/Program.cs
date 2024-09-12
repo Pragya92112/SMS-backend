@@ -1,4 +1,5 @@
 using Project_sms;
+using Project_sms.DataBase_Helper;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,12 @@ builder.Services.AddSingleton<DatabaseHelper>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new DatabaseHelper(connectionString);
+});
+
+builder.Services.AddSingleton<TeacherDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new TeacherDBH(connectionString);
 });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
