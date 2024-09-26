@@ -5,7 +5,7 @@ using Project_sms.DataBase_Helper;
 
 namespace Project_sms.Controllers
 {
-    [Route("api/[controller]")]
+   
     [ApiController]
     public class DoubtStudentController : ControllerBase
     {
@@ -101,18 +101,18 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("EditDoubtStudent/{id}")]
-        public async Task<IActionResult> EditDoubtStudent(int id, [FromBody] DoubtStudent Student)
+        public async Task<IActionResult> EditDoubtStudent(int id, [FromBody] DoubtStudent Doubt)
         {
-            if (Student == null)
+            if (Doubt == null)
             {
                 return BadRequest("StudentDoubt data is null.");
             }
 
-            string query = "UPDATE Doubts SET DoubtText = @DoubtText" +
-                " WHERE DoubtId = @DoubtId";
+            string query = "UPDATE Doubts SET DoubtText = @DoubtText WHERE DoubtId = @DoubtId";
             var parameters = new Dictionary<string, object>
     {
-        { "@DoubtText", Student.DoubtText },
+        { "@DoubtText", Doubt.DoubtText },
+        { "@DoubtId", id }
     };
 
 
@@ -120,11 +120,11 @@ namespace Project_sms.Controllers
 
             if (success)
             {
-                return Ok("StudentDoubt updated successfully.");
+                return Ok("Student Doubt updated successfully.");
             }
             else
             {
-                return NotFound("StudentDoubt not found.");
+                return NotFound("Student Doubt not found.");
             }
         }
     }
