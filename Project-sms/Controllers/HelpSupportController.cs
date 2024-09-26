@@ -28,7 +28,7 @@ namespace Project_sms.Controllers
 
 
 
-        [HttpPost("CreatesdsStudents")]
+        [HttpPost("CreateImportantContacts")]
         public async Task<IActionResult> AddStudent([FromBody] HelpSupport student)
         {
             if (student == null)
@@ -59,13 +59,13 @@ namespace Project_sms.Controllers
             }
         }
 
-        [HttpDelete("Delete_Students/{id}")]
+        [HttpDelete("DeleteContacts/{id}")]
         public async Task<IActionResult> DeleteStudent(int id)
         {
-            string query = "DELETE FROM importantContact WHERE EnrollmentNo = @StudentId";
+            string query = "DELETE FROM importantContact WHERE id = @Id";
             var parameters = new Dictionary<string, object>
         {
-            { "@StudentId", id }
+            { "@Id", id }
         };
 
             bool success = await _help.ExecuteNonQueryAsync(query, parameters);
@@ -81,7 +81,60 @@ namespace Project_sms.Controllers
 
         }
 
+        [HttpGet("GetContacts/{id}")]
+        public async Task<IActionResult> GetContactsById(int id)
+        {
+            string query = "SELECT * FROM importantContact WHERE id = @ContactsId";
+            var parameters = new Dictionary<string, object>
+    {
+        { "@ContactsId", id }
+    };
 
+            var contacts = await _help.GetDataByIdAsync(query, parameters);
+
+            if (contacts != null)
+            {
+                return Ok(contacts);
+            }
+            else
+            {
+                return NotFound("contacts not found.");
+            }
+        }
+
+
+        [HttpPut("EditContacts/{id}")]
+        public async Task<IActionResult> EditContacts(int id, [FromBody] HelpSupport Contacts)
+        {
+            if (Contacts == null)
+            {
+                return BadRequest("Contacts data is null.");
+            }
+
+            string query = "UPDATE importantContact SET name = @name, work = @work, " +
+                " mobilenumber = @mobilenumber, emailid = @emailid WHERE id = @ID";
+            var parameters = new Dictionary<string, object>
+    {
+        { "@name", Contacts.Name },
+        { "@work", Contacts.Work },
+        { "@mobilenumber", Contacts.MobileNumber },
+        { "@emailid", Contacts.EmailId },
+        
+        { "@ID", id }
+    };
+
+
+            bool success = await _help.ExecuteNonQueryAsync(query, parameters);
+
+            if (success)
+            {
+                return Ok("Student updated successfully.");
+            }
+            else
+            {
+                return NotFound("Student not found.");
+            }
+        }
 
     }
 }

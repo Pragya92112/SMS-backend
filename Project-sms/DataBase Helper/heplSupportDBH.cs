@@ -1,5 +1,6 @@
 ﻿using Project_sms.Data;
 using System.Data.SqlClient;
+using System.Xml.Linq;
 
 namespace Project_sms.DataBase_Helper
 {
@@ -65,8 +66,8 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        // Get Teacher By Id
-        public async Task<CreateTeacher> GetDataByIdAsync(string query, Dictionary<string, object> parameters)
+        // Get Student By Id
+        public async Task<HelpSupport> GetDataByIdAsync(string query, Dictionary<string, object> parameters)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
@@ -85,17 +86,18 @@ namespace Project_sms.DataBase_Helper
                     {
                         if (await reader.ReadAsync())
                         {
-                            var student = new CreateTeacher
+                            var contacts = new HelpSupport
                             {
-                                //EnrollmentNo = reader.GetInt32(reader.GetOrdinal("EnrollmentNo")),
+
                                 Name = reader.GetString(reader.GetOrdinal("Name")),
-                                Age = reader.GetOrdinal("Age"),
-                                Email = reader.GetString(reader.GetOrdinal("Email")),
-                                Mobile = reader.GetString(reader.GetOrdinal("mobile")),
-                                FatherName = reader.GetString(reader.GetOrdinal("FathersName"))
+                                Work = reader.GetString(reader.GetOrdinal("Work")),
+                                MobileNumber = reader.GetString(reader.GetOrdinal("MobileNumber")),
+                                EmailId = reader.GetString(reader.GetOrdinal("EmailId")),
+
+
                             };
 
-                            return student;
+                            return contacts;
                         }
                     }
                 }
