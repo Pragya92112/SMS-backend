@@ -31,6 +31,14 @@ builder.Services.AddSingleton<DoubtStudentDBH>(provider =>
     return new DoubtStudentDBH(connectionString);
 });
 
+
+
+builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new LeaveApplicationDBH(connectionString);
+});
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
