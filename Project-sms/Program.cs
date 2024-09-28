@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddSingleton<RegisterStudentDBH>();
 builder.Services.AddSingleton<DatabaseHelper>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
