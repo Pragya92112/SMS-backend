@@ -23,11 +23,11 @@ namespace Project_sms.Controllers
             return Ok(districts);
         }
 
-        [HttpPost]
-        public IActionResult AddDistrict([FromBody] District district)
-        {
-            _districtRepository.AddDistrict(district);
-            return Ok(new { Message = "District added successfully" });
-        }
+        //[HttpPost]
+        //public IActionResult AddDistrict([FromBody] District district)
+        //{
+        //    _districtRepository.AddDistrict(district);
+        //    return Ok(new { Message = "District added successfully" });
+        //}
     }
 }
