@@ -23,7 +23,19 @@ builder.Services.AddSingleton<TeacherDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new TeacherDBH(connectionString);
 });
+builder.Services.AddScoped<StateRepository>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("DefaultConnection");
+    return new StateRepository(connectionString);
+});
 
+builder.Services.AddScoped<DistrictRepository>(provider =>
+{
+    var configuration = provider.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetConnectionString("DefaultConnection");
+    return new DistrictRepository(connectionString);
+});
 
 builder.Services.AddSingleton<DoubtStudentDBH>(provider =>
 {
