@@ -60,7 +60,7 @@ namespace Project_sms.DataBase_Helper
                 }
                 catch
                 {
-                    // Log or handle the exception as necessary
+                    
                     return false;
                 }
             }

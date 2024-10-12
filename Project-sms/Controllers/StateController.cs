@@ -23,11 +23,11 @@ namespace Project_sms.Controllers
             return Ok(states);
         }
 
-        //[HttpPost]
-        //public IActionResult AddState([FromBody] State state)
-        //{
-        //    _stateRepository.AddState(state);
-        //    return Ok(new { Message = "State added successfully" });
-        //}
+        [HttpPost]
+        public IActionResult AddState([FromBody] State state)
+        {
+            _stateRepository.AddState(state);
+            return Ok(new { Message = "State added successfully" });
+        }
     }
 }

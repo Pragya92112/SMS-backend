@@ -65,6 +65,14 @@ builder.Services.AddSingleton<TeacherimportantContactDBH>(provider =>
     return new TeacherimportantContactDBH(connectionString);
 });
 
+builder.Services.AddSingleton<ClassesDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new ClassesDBH(connectionString);
+});
+
+
+
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
