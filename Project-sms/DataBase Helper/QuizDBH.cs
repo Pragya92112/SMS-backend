@@ -1,0 +1,57 @@
+﻿using Project_sms.Data;
+using System.Data.SqlClient;
+
+namespace Project_sms.DataBase_Helper
+{
+    public class QuizDBH
+    {
+        private readonly string _connectionString;
+
+        public QuizDBH(string connectionString)
+        {
+            _connectionString = connectionString;
+        }
+
+        // Method to get all Classes
+        public List<CreateQuiz> GetQuizByID(int SectionId)
+        {
+            var quiz = new List<CreateQuiz>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, SectionId FROM Quiz WHERE SectionId = @SectionId", conn);
+                cmd.Parameters.AddWithValue("@SectionId", SectionId);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    quiz.Add(new CreateQuiz
+                    {
+                        SubjectId = (int)reader["SubjectId"],
+                        SubjectName = reader["SubjectName"].ToString(),
+                        SubjectCode = reader["SubjectCode"].ToString(),
+                        SectionId = (int)reader["SectionId"]
+                    });
+                }
+            }
+            return quiz;
+        }
+
+
+        // Method to add a new state
+        public void AddQuiz(CreateQuiz quiz)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("INSERT INTO Quiz (SubjectName, SubjectCode,SectionId) VALUES (@SubjectName, @SubjectCode,@SectionId)", conn);
+                cmd.Parameters.AddWithValue("@SubjectName", quiz.SubjectName);
+                cmd.Parameters.AddWithValue("@SubjectCode", quiz.SubjectCode);
+                cmd.Parameters.AddWithValue("@SectionId", quiz.SectionId);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+}
+

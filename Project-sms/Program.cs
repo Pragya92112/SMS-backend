@@ -86,6 +86,21 @@ builder.Services.AddSingleton<SubjectDBH>(provider =>
     return new SubjectDBH(connectionString);
 });
 
+//Quiz Builder
+builder.Services.AddSingleton<QuizDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuizDBH(connectionString);
+});
+
+
+// Student TimeTable
+builder.Services.AddSingleton<TimeTableDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new TimeTableDBH(connectionString);
+});
+
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
