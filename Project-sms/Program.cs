@@ -71,6 +71,21 @@ builder.Services.AddSingleton<ClassesDBH>(provider =>
     return new ClassesDBH(connectionString);
 });
 
+// Section Builder
+builder.Services.AddSingleton<SectionDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new SectionDBH(connectionString);
+});
+
+
+// Subject Builder
+builder.Services.AddSingleton<SubjectDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new SubjectDBH(connectionString);
+});
+
 
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
