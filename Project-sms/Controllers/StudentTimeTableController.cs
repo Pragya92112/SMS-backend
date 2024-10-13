@@ -19,7 +19,7 @@ namespace Project_sms.Controllers
         [HttpGet("{SectionId}")]
         public IActionResult GetTimeTable(int SectionId)
         {
-            var subject = _timeTableDBH.GetTimeTableByID(SectionId);
+            var subject = _timeTableDBH.GetTimeTableById(SectionId);
             return Ok(subject);
         }
 

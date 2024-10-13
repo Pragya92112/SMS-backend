@@ -12,21 +12,20 @@ namespace Project_sms.DataBase_Helper
             _connectionString = connectionString;
         }
 
-        // Method to get all Classes
-        public List<TimeTable> GetTimeTableByID(int SectionId)
+        
+        public List<TimeTable> GetTimeTableById(int SectionId)
         {
             var timetable = new List<TimeTable>();
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TimetbaleId, TimeSlot, Sunday, Monday,Tuesday,Wednesday,Thursday,Friday,Saturday FROM StudentTimetable WHERE SectionId = @SectionId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT TimetbaleId, TimeSlot, Sunday, Monday,Tuesday,Wednesday,Thursday,Friday,Saturday, SectionId FROM StudentTimetable WHERE SectionId = @SectionId", conn);
                 cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                   
                     timetable.Add(new TimeTable
                     {
                         TimetbaleId = (int)reader["TimetbaleId"],
@@ -52,7 +51,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetable (TimeSlot, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday) VALUES (@TimeSlot, @Sunday,@Monday,@Tuesday,@Wednesday,@Thursday,@Friday,@Saturday)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetable (TimeSlot, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday,SectionId) VALUES (@TimeSlot, @Sunday,@Monday,@Tuesday,@Wednesday,@Thursday,@Friday,@Saturday,@SectionId)", conn);
                 cmd.Parameters.AddWithValue("@TimeSlot", timeTable.TimeSlot);
                 cmd.Parameters.AddWithValue("@Sunday", timeTable.Sunday);
                 cmd.Parameters.AddWithValue("@Monday", timeTable.Monday);
@@ -61,6 +60,7 @@ namespace Project_sms.DataBase_Helper
                 cmd.Parameters.AddWithValue("@Thursday", timeTable.Thursday);
                 cmd.Parameters.AddWithValue("@Friday", timeTable.Friday);
                 cmd.Parameters.AddWithValue("@Saturday", timeTable.Saturday);
+                cmd.Parameters.AddWithValue("@SectionId", timeTable.SectionId);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
