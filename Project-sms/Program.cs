@@ -102,6 +102,17 @@ builder.Services.AddSingleton<TimeTableDBH>(provider =>
 });
 
 
+// Question Builder
+
+builder.Services.AddSingleton<QuestionDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuestionDBH(connectionString);
+});
+
+
+
+
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
