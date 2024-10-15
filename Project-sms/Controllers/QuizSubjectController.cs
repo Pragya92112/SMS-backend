@@ -7,11 +7,11 @@ namespace Project_sms.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class QuizController : ControllerBase
+    public class QuizSubjectController : ControllerBase
     {
         private readonly QuizDBH _quizDBH;
 
-        public QuizController(QuizDBH quizDBH)
+        public QuizSubjectController(QuizDBH quizDBH)
         {
             _quizDBH = quizDBH;
         }
