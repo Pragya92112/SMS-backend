@@ -19,7 +19,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, SectionId FROM Quiz WHERE SectionId = @SectionId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, SectionId FROM QuizSubject WHERE SectionId = @SectionId", conn);
                 cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -44,7 +44,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO Quiz (SubjectName, SubjectCode,SectionId) VALUES (@SubjectName, @SubjectCode,@SectionId)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO QuizSubject (SubjectName, SubjectCode,SectionId) VALUES (@SubjectName, @SubjectCode,@SectionId)", conn);
                 cmd.Parameters.AddWithValue("@SubjectName", quiz.SubjectName);
                 cmd.Parameters.AddWithValue("@SubjectCode", quiz.SubjectCode);
                 cmd.Parameters.AddWithValue("@SectionId", quiz.SectionId);
