@@ -86,11 +86,18 @@ builder.Services.AddSingleton<SubjectDBH>(provider =>
     return new SubjectDBH(connectionString);
 });
 
-//Quiz Builder
+//Quiz Subject Builder
 builder.Services.AddSingleton<QuizDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new QuizDBH(connectionString);
+});
+
+//Quiz Builder
+builder.Services.AddSingleton<QuizSDBh>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuizSDBh(connectionString);
 });
 
 
