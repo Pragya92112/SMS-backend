@@ -118,6 +118,16 @@ builder.Services.AddSingleton<QuestionDBH>(provider =>
 });
 
 
+// QuestionOption Builder
+
+builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuestionOptionDBH(connectionString);
+});
+
+
+
 
 
 
