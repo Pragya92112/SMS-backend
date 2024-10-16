@@ -16,7 +16,7 @@ namespace Project_sms.Controllers
             _questionDBH = questionDBH;
         }
 
-        [HttpGet("{SectionId}")]
+        [HttpGet("{QuizID}")]
         public IActionResult GetQuestions(int QuizID)
         {
             var subject = _questionDBH.GetQuestionByID(QuizID);

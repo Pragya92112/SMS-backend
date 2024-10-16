@@ -38,7 +38,7 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        // Method to add a new state
+       
         public void AddQuestion(CreateQuestion question)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
