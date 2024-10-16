@@ -12,7 +12,7 @@ namespace Project_sms.DataBase_Helper
             _connectionString = connectionString;
         }
 
-        // Method to get all Classes
+        
         public List<CreateQuestion> GetQuestionByID(int QuizID)
         {
             var question = new List<CreateQuestion>();
