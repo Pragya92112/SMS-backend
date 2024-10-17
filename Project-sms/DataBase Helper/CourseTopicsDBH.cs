@@ -19,7 +19,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TopicsID, SerialNumber,TopicName,SubjectId FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT TopicsID,TopicName,SubjectId FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
                 cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -29,7 +29,6 @@ namespace Project_sms.DataBase_Helper
                     courseTopics.Add(new CreateCourseTopics
                     {
                         TopicsID = (int)reader["TopicsID"],
-                        SerialNumber = reader["SerialNumber"].ToString(),
                         TopicName = reader["TopicName"].ToString(),
                         SubjectId = (int)reader["SubjectId"]
                     });
@@ -44,8 +43,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO CourseTopics (SerialNumber,TopicName, SubjectId) VALUES (@SerialNumber,@TopicName, @SubjectId)", conn);
-                cmd.Parameters.AddWithValue("@SerialNumber", courseTopics.SerialNumber);
+                SqlCommand cmd = new SqlCommand("INSERT INTO CourseTopics (TopicName, SubjectId) VALUES (@TopicName, @SubjectId)", conn);
                 cmd.Parameters.AddWithValue("@TopicName", courseTopics.TopicName);
                 cmd.Parameters.AddWithValue("@SubjectId", courseTopics.SubjectId);
                 conn.Open();
