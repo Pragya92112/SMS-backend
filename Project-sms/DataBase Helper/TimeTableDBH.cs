@@ -118,7 +118,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("UPDATE StudentTimetable SET TimeSlot = @TimeSlot, Sunday = @Sunday, Monday = @Monday, Tuesday = @Tuesday, Wednesday = @Wednesday, Thursday = @Thursday, Friday = @Friday, Saturday = @Saturday, SectionId = @SectionId WHERE TimetbaleId = @TimetbaleId", conn);
+                SqlCommand cmd = new SqlCommand("UPDATE StudentTimetable SET TimeSlot = @TimeSlot, Sunday = @Sunday, Monday = @Monday, Tuesday = @Tuesday, Wednesday = @Wednesday, Thursday = @Thursday, Friday = @Friday, Saturday = @Saturday WHERE TimetbaleId = @TimetbaleId", conn);
                 cmd.Parameters.AddWithValue("@TimetbaleId", timeTable.TimetbaleId);
                 cmd.Parameters.AddWithValue("@TimeSlot", timeTable.TimeSlot);
                 cmd.Parameters.AddWithValue("@Sunday", timeTable.Sunday);
@@ -128,7 +128,7 @@ namespace Project_sms.DataBase_Helper
                 cmd.Parameters.AddWithValue("@Thursday", timeTable.Thursday);
                 cmd.Parameters.AddWithValue("@Friday", timeTable.Friday);
                 cmd.Parameters.AddWithValue("@Saturday", timeTable.Saturday);
-                cmd.Parameters.AddWithValue("@SectionId", timeTable.SectionId);
+               
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
