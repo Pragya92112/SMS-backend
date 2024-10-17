@@ -29,6 +29,45 @@ namespace Project_sms.Controllers
             _subjectDBH.AddSubject(subject);
             return Ok(new { Message = "Subject added successfully" });
         }
+
+        [HttpDelete("{SubjectId}")]
+        public IActionResult DeleteSubject(int SectionId)
+        {
+            _subjectDBH.DeleteSubjectById(SectionId);
+            return Ok(new { Message = "Subject row deleted successfully" });
+        }
+
+        [HttpGet("row/{SubjectId}")]
+        public IActionResult GetSubjectRow(int SectionId)
+        {
+            var timetableRow = _subjectDBH.GetSubjectRowById(SectionId);
+            if (timetableRow == null)
+            {
+                return NotFound(new { Message = "Subject row not found" });
+            }
+            return Ok(timetableRow);
+        }
+
+
+        [HttpPut("{SubjectId}")]
+        public IActionResult UpdateSubject(int SectionId, [FromBody] CreateSubject subject)
+        {
+            if (subject.SectionId != SectionId)
+            {
+                return BadRequest(new { Message = "Subject ID mismatch" });
+            }
+
+            _subjectDBH.UpdateSubject(subject);
+            return Ok(new { Message = "Subject row updated successfully" });
+        }
+
+
+
+
+
+
+
+
     }
 }
 
