@@ -127,6 +127,14 @@ builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
 });
 
 
+// CourseTopics Builder
+
+builder.Services.AddSingleton<CourseTopicsDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new CourseTopicsDBH(connectionString);
+});
+
 
 
 
