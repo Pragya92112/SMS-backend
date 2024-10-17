@@ -52,6 +52,68 @@ namespace Project_sms.DataBase_Helper
                 cmd.ExecuteNonQuery();
             }
         }
+
+
+        public void DeleteQuestionOptionById(int QuestionID)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DELETE FROM QuestionOption WHERE QuestionID = @QuestionID", conn);
+                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+        public CreateQuestionOption GetQuestionOptionRowById(int QuestionID)
+        {
+            CreateQuestionOption questionOption = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT OptionID,OptionText,IsCorrect,QuestionID FROM QuestionOption WHERE QuestionID = @QuestionID", conn);
+                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    questionOption = new CreateQuestionOption
+                    {
+                        OptionID = (int)reader["OptionID"],
+                        OptionText = reader["OptionText"].ToString(),
+                        IsCorrect = reader["IsCorrect"].ToString(),
+                        QuestionID = (int)reader["QuestionID"]
+                    };
+                }
+            }
+            return questionOption;
+        }
+
+
+
+
+        public void UpdateQuestionOption(CreateQuestionOption questionoption)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE QuestionOption SET OptionText = @OptionText,IsCorrect =@IsCorrect WHERE OptionID = @OptionID", conn);
+                cmd.Parameters.AddWithValue("@OptionID", questionoption.OptionID);
+                cmd.Parameters.AddWithValue("@OptionText", questionoption.OptionText);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+
+
+
+
     }
 }
 

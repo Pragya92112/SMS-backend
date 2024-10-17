@@ -29,6 +29,37 @@ namespace Project_sms.Controllers
             _questionOptionDBH.AddQuestionOption(questionoption);
             return Ok(new { Message = "QuestionOption added successfully" });
         }
+
+        [HttpDelete("{OptionID}")]
+        public IActionResult DeleteQuestionOption(int QuestionID)
+        {
+            _questionOptionDBH.DeleteQuestionOptionById(QuestionID);
+            return Ok(new { Message = "QuestionOption row deleted successfully" });
+        }
+
+        [HttpGet("row/{OptionID}")]
+        public IActionResult GetQuestionOptionRow(int QuestionID)
+        {
+            var timetableRow = _questionOptionDBH.GetQuestionOptionRowById(QuestionID);
+            if (timetableRow == null)
+            {
+                return NotFound(new { Message = "QuestionOption row not found" });
+            }
+            return Ok(timetableRow);
+        }
+
+
+        [HttpPut("{OptionID}")]
+        public IActionResult UpdateQuestion(int QuestionID, [FromBody] CreateQuestionOption questionoption)
+        {
+            if (questionoption.QuestionID != QuestionID)
+            {
+                return BadRequest(new { Message = "QuestionOption ID mismatch" });
+            }
+
+            _questionOptionDBH.UpdateQuestionOption(questionoption);
+            return Ok(new { Message = "QuestionOption row updated successfully" });
+        }
     }
 }
 

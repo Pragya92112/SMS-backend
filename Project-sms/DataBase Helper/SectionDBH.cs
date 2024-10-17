@@ -51,6 +51,61 @@ namespace Project_sms.DataBase_Helper
                 cmd.ExecuteNonQuery();
             }
         }
+
+
+        public void DeleteSectionById(int ClassId)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DELETE FROM Sections WHERE ClassId = @ClassId", conn);
+                cmd.Parameters.AddWithValue("@ClassId", ClassId);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+        public CreateSection GetSectionRowById(int ClassId)
+        {
+            CreateSection section = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT SectionId,SectionName,ClassId FROM Sections WHERE ClassId = @ClassId", conn);
+                cmd.Parameters.AddWithValue("@ClassId", ClassId);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    section = new CreateSection
+                    {
+                        SectionId = (int)reader["SectionId"],
+                        SectionName = reader["SectionName"].ToString(),
+                        ClassId = (int)reader["ClassId"]
+                    };
+                }
+            }
+            return section;
+        }
+
+
+
+
+        public void UpdateSection(CreateSection section)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE Sections SET SectionName = @SectionName WHERE SectionId = @SectionId", conn);
+                cmd.Parameters.AddWithValue("@SectionId", section.SectionId);
+                cmd.Parameters.AddWithValue("@SectionName", section.SectionName);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
     }
 }
 

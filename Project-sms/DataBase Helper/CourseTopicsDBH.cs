@@ -50,6 +50,59 @@ namespace Project_sms.DataBase_Helper
                 cmd.ExecuteNonQuery();
             }
         }
+
+        public void DeleteCourseTopicsById(int SubjectId)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DELETE FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
+                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+        public CreateCourseTopics GetCourseTopicsRowById(int SubjectId)
+        {
+            CreateCourseTopics courseTopics = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT TopicsID,TopicName,SubjectId FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
+                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    courseTopics = new CreateCourseTopics
+                    {
+                        TopicsID = (int)reader["TopicsID"],
+                        TopicName = reader["TopicName"].ToString(),
+                        SubjectId = (int)reader["SubjectId"]
+                    };
+                }
+            }
+            return courseTopics;
+        }
+
+
+
+
+        public void UpdateCourseTopics(CreateCourseTopics courseTopics)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE CourseTopics SET TopicName = @TopicName WHERE TopicsID = @TopicsID", conn);
+                cmd.Parameters.AddWithValue("@TopicsID", courseTopics.TopicsID);
+                cmd.Parameters.AddWithValue("@TopicName", courseTopics.TopicName);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
     }
 }
 

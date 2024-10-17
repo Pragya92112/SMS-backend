@@ -29,5 +29,37 @@ namespace Project_sms.Controllers
             _classesDBH.AddClasses(classes);
             return Ok(new { Message = "Class added successfully" });
         }
+
+
+        [HttpDelete("{ClassId}")]
+        public IActionResult DeleteClasses(int ClassId)
+        {
+            _classesDBH.DeleteClassesById(ClassId);
+            return Ok(new { Message = "Classes row deleted successfully" });
+        }
+
+        [HttpGet("row/{ClassId}")]
+        public IActionResult GetClassesRow(int ClassId)
+        {
+            var timetableRow = _classesDBH.GetClassesRowById(ClassId);
+            if (timetableRow == null)
+            {
+                return NotFound(new { Message = "Classes row not found" });
+            }
+            return Ok(timetableRow);
+        }
+
+
+        [HttpPut("{ClassId}")]
+        public IActionResult UpdateClasses(int ClassId, [FromBody] CreateClasses classes)
+        {
+            if (classes.ClassId != ClassId)
+            {
+                return BadRequest(new { Message = "Classes ID mismatch" });
+            }
+
+            _classesDBH.UpdateClasses(classes);
+            return Ok(new { Message = "Classes row updated successfully" });
+        }
     }
 }

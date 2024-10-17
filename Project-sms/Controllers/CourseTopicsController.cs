@@ -29,6 +29,40 @@ namespace Project_sms.Controllers
             _courseTopicsDBH.AddCourseTopics(courseTopics);
             return Ok(new { Message = "CourseTopics added successfully" });
         }
+
+
+        [HttpDelete("{CourseTopicsId}")]
+        public IActionResult DeleteCourseTopics(int SubjectId)
+        {
+            _courseTopicsDBH.DeleteCourseTopicsById(SubjectId);
+            return Ok(new { Message = "CourseTopics row deleted successfully" });
+        }
+
+        [HttpGet("row/{TopicsID}")]
+        public IActionResult GetTimeTableRow(int SubjectId)
+        {
+            var timetableRow = _courseTopicsDBH.GetCourseTopicsRowById(SubjectId);
+            if (timetableRow == null)
+            {
+                return NotFound(new { Message = "CourseTopics row not found" });
+            }
+            return Ok(timetableRow);
+        }
+
+
+        [HttpPut("{TopicsID}")]
+        public IActionResult UpdateCourseTopics(int SubjectId, [FromBody] CreateCourseTopics courseTopics)
+        {
+            if (courseTopics.SubjectId != SubjectId)
+            {
+                return BadRequest(new { Message = "CourseTopics ID mismatch" });
+            }
+
+            _courseTopicsDBH.UpdateCourseTopics(courseTopics);
+            return Ok(new { Message = "CourseTopics row updated successfully" });
+        }
+
+
     }
 }
 

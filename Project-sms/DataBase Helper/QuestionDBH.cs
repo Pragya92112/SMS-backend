@@ -50,6 +50,64 @@ namespace Project_sms.DataBase_Helper
                 cmd.ExecuteNonQuery();
             }
         }
+
+
+        public void DeleteQuestionById(int QuizID)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DELETE FROM Question WHERE QuizID = @QuizID", conn);
+                cmd.Parameters.AddWithValue("@QuizID", QuizID);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+        public CreateQuestion GetQuestionRowById(int QuizID)
+        {
+            CreateQuestion question = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT QuestionID,QuestionText,QuizID FROM Question WHERE QuizID = @QuizID", conn);
+                cmd.Parameters.AddWithValue("@QuizID", QuizID);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    question = new CreateQuestion
+                    {
+                        QuestionID = (int)reader["QuestionID"],
+                        QuestionText = reader["QuestionText"].ToString(),
+                        QuizID = (int)reader["QuizID"]
+                    };
+                }
+            }
+            return question;
+        }
+
+
+
+
+        public void UpdateQuestion(CreateQuestion question)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE Question SET QuestionText = @QuestionText WHERE QuestionID = @QuestionID", conn);
+                cmd.Parameters.AddWithValue("@QuestionID", question.QuestionID);
+                cmd.Parameters.AddWithValue("@QuestionText", question.QuestionText);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+
+
+
     }
 }
 

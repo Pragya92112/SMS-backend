@@ -29,6 +29,37 @@ namespace Project_sms.Controllers
             _sectionDBH.AddSection(sections);
             return Ok(new { Message = "Sections added successfully" });
         }
+
+        [HttpDelete("{SectionId}")]
+        public IActionResult DeleteSection(int ClassId)
+        {
+            _sectionDBH.DeleteSectionById(ClassId);
+            return Ok(new { Message = "Sections row deleted successfully" });
+        }
+
+        [HttpGet("row/{SectionId}")]
+        public IActionResult GetSectionRow(int ClassId)
+        {
+            var timetableRow = _sectionDBH.GetSectionRowById(ClassId);
+            if (timetableRow == null)
+            {
+                return NotFound(new { Message = "Section row not found" });
+            }
+            return Ok(timetableRow);
+        }
+
+
+        [HttpPut("{SectionId}")]
+        public IActionResult UpdateSection(int ClassId, [FromBody] CreateSection sections)
+        {
+            if (sections.ClassId != ClassId)
+            {
+                return BadRequest(new { Message = "Section ID mismatch" });
+            }
+
+            _sectionDBH.UpdateSection(sections);
+            return Ok(new { Message = "Section row updated successfully" });
+        }
     }
 }
 
