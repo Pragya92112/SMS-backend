@@ -2,10 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using System.Data;
 
 namespace Project_sms.Controllers
 {
-    [Route("api/[controller]")]
+  
     [ApiController]
     public class RegisterStudentController : ControllerBase
     {
@@ -18,8 +19,8 @@ namespace Project_sms.Controllers
             _env = env;
         }
 
-        // POST: api/RegisterStudent/register
-        [HttpPost("register")]
+       
+        [HttpPost("RegisterStudent")]
         public async Task<IActionResult> RegisterStudents([FromForm] RegisterStudent registerStudent)
         {
             if (registerStudent.StudentImg == null || registerStudent.StudentImg.Length == 0)
@@ -46,11 +47,11 @@ namespace Project_sms.Controllers
             string query = "INSERT INTO RegisterStudent ( StudentName,DateOfBirth,Gender,BloodGroup,FathersName,MothersName,FatherOccupation,    MotherOccupation,   " +
                 "FamilyIncome,    Mobile,   Email,   State, " +
                 "  District,   Pincode,   Address,   ImagePath,   Class,  " +
-                "  Section) " +
+                "  SectionId) " +
                 "VALUES (@StudentName, @DateOfBirth, @Gender,@BloodGroup, @FathersName," +
                 " @MothersName, @FatherOccupation,@MotherOccupation,@FamilyIncome,@Mobile, @Email," +
                 " @State,@District, @Pincode, @Address," +
-                "@ImagePath, @Class, @Section)";
+                "@ImagePath, @Class, @SectionId)";
 
             var parameters = new Dictionary<string, object>
             {
@@ -71,7 +72,7 @@ namespace Project_sms.Controllers
                 { "@Address", registerStudent.Address },
                 { "@ImagePath", uniqueFileName },
                 { "@Class", registerStudent.Class },
-                { "@Section", registerStudent.Section },
+                { "@SectionId", registerStudent.SectionId },
             };
 
             await _registerStudentDBH.ExecuteNonQueryAsync(query, parameters);
@@ -79,11 +80,14 @@ namespace Project_sms.Controllers
             return Ok(new { Message = "Student registered successfully", ImagePath = uniqueFileName });
         }
 
-        [HttpGet("{id}")]
+
+
+
+        [HttpGet("GetStudentByID{id}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
-            string query = "SELECT StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
-                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, Section " +
+            string query = "SELECT  StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId " +
                            "FROM RegisterStudent WHERE StudentID = @StudentID";
 
             var parameters = new Dictionary<string, object>
@@ -119,26 +123,61 @@ namespace Project_sms.Controllers
                 Address = result["Address"].ToString(),
                 ImagePath = result["ImagePath"].ToString(),
                 Class = result["Class"].ToString(),
-                Section = result["Section"].ToString()
+                SectionId = Convert.ToInt32(result["SectionId"].ToString())
             });
         }
 
 
-
-
-
-        [HttpGet("GetRegisterdStudents")]
-        public async Task<IActionResult> GetStudents()
+        [HttpGet("GetStudentsBySectionID{id}")]
+        public async Task<IActionResult> GetStudentsBySectionID(int id)
         {
-            // Define the SQL query to fetch all records from the RegisterStudent table
-            string query = "SELECT * FROM RegisterStudent";
+            string query = "SELECT StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId " +
+                           "FROM RegisterStudent WHERE SectionId = @SectionId";
 
-            // Execute the query and get the data
-            var students = await _registerStudentDBH.ExecuteQueryAsync(query, null);
+            var parameters = new Dictionary<string, object>
+    {
+        { "@SectionId", id }
+    };
 
-            // Return the data as a JSON response
-            return Ok(students);
+            var students = await _registerStudentDBH.ExecuteQueryAsync(query, parameters);
+
+            if (students == null || students.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "No students found for this section" });
+            }
+
+            var result = new List<object>();
+
+            foreach (DataRow row in students.Rows)
+            {
+                result.Add(new
+                {
+                    StudentName = row["StudentName"].ToString(),
+                    DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
+                    Gender = row["Gender"].ToString(),
+                    BloodGroup = row["BloodGroup"].ToString(),
+                    FathersName = row["FathersName"].ToString(),
+                    MothersName = row["MothersName"].ToString(),
+                    FatherOccupation = row["FatherOccupation"].ToString(),
+                    MotherOccupation = row["MotherOccupation"].ToString(),
+                    FamilyIncome = Convert.ToDecimal(row["FamilyIncome"]),
+                    Mobile = row["Mobile"].ToString(),
+                    Email = row["Email"].ToString(),
+                    State = row["State"].ToString(),
+                    District = row["District"].ToString(),
+                    Pincode = row["Pincode"].ToString(),
+                    Address = row["Address"].ToString(),
+                    ImagePath = row["ImagePath"].ToString(),
+                    Class = row["Class"].ToString(),
+                    SectionId = Convert.ToInt32(row["SectionId"].ToString())
+                });
+            }
+
+            return Ok(result);
         }
+
+
 
 
     }

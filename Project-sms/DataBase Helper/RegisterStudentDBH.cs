@@ -30,20 +30,15 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        // Overloaded method to fetch all records
-        public async Task<DataTable> ExecuteQueryAsync(string query)
-        {
-            return await ExecuteQueryAsync(query, null);
-        }
+        
 
-        // Method to fetch records based on query and parameters
         public async Task<DataTable> ExecuteQueryAsync(string query, Dictionary<string, object> parameters)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    // Add parameters to the query
+                    
                     if (parameters != null)
                     {
                         foreach (var param in parameters)

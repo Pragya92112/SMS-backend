@@ -19,6 +19,6 @@
         public string Address { get; set; }
         public IFormFile StudentImg { get; set; }
         public string Class { get; set; }
-        public string Section { get; set; }
+        public int SectionId { get; set; }
     }
 }
