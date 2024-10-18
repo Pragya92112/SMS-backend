@@ -86,8 +86,8 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudentByID{id}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
-            string query = "SELECT  StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
-                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId " +
+            string query = "SELECT StudentID, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId,Password,EnrollmentDate " +
                            "FROM RegisterStudent WHERE StudentID = @StudentID";
 
             var parameters = new Dictionary<string, object>
@@ -102,10 +102,11 @@ namespace Project_sms.Controllers
                 return NotFound(new { Message = "Student not found" });
             }
 
-            var result = student.Rows[0]; // Assuming only one row is returned.
+            var result = student.Rows[0]; 
 
             return Ok(new
             {
+                StudentID = Convert.ToInt32(result["StudentID"].ToString()),
                 StudentName = result["StudentName"].ToString(),
                 DateOfBirth = Convert.ToDateTime(result["DateOfBirth"]),
                 Gender = result["Gender"].ToString(),
@@ -123,7 +124,9 @@ namespace Project_sms.Controllers
                 Address = result["Address"].ToString(),
                 ImagePath = result["ImagePath"].ToString(),
                 Class = result["Class"].ToString(),
-                SectionId = Convert.ToInt32(result["SectionId"].ToString())
+                SectionId = Convert.ToInt32(result["SectionId"].ToString()),
+                Password = result["Password"].ToString(),
+                EnrollmentDate = result["EnrollmentDate"].ToString()
             });
         }
 
@@ -131,8 +134,8 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudentsBySectionID{id}")]
         public async Task<IActionResult> GetStudentsBySectionID(int id)
         {
-            string query = "SELECT StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
-                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId " +
+            string query = "SELECT StudentID, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId,Password,EnrollmentDate " +
                            "FROM RegisterStudent WHERE SectionId = @SectionId";
 
             var parameters = new Dictionary<string, object>
@@ -153,6 +156,7 @@ namespace Project_sms.Controllers
             {
                 result.Add(new
                 {
+                    StudentID= Convert.ToInt32(row["StudentID"].ToString()),
                     StudentName = row["StudentName"].ToString(),
                     DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
                     Gender = row["Gender"].ToString(),
@@ -170,7 +174,9 @@ namespace Project_sms.Controllers
                     Address = row["Address"].ToString(),
                     ImagePath = row["ImagePath"].ToString(),
                     Class = row["Class"].ToString(),
-                    SectionId = Convert.ToInt32(row["SectionId"].ToString())
+                    SectionId = Convert.ToInt32(row["SectionId"].ToString()),
+                    Password = row["Password"].ToString(),
+                    EnrollmentDate = row["EnrollmentDate"].ToString()
                 });
             }
 
