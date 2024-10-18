@@ -184,6 +184,126 @@ namespace Project_sms.Controllers
         }
 
 
+        [HttpDelete("DeleteStudent/{id}")]
+        public async Task<IActionResult> DeleteStudent(int id)
+        {
+          
+            string getImageQuery = "SELECT ImagePath FROM RegisterStudent WHERE StudentID = @StudentID";
+            var getImageParams = new Dictionary<string, object>
+    {
+        { "@StudentID", id }
+    };
+
+            var student = await _registerStudentDBH.ExecuteQueryAsync(getImageQuery, getImageParams);
+
+            if (student == null || student.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "Student not found" });
+            }
+
+            var imagePath = student.Rows[0]["ImagePath"].ToString();
+            string deleteQuery = "DELETE FROM RegisterStudent WHERE StudentID = @StudentID";
+            await _registerStudentDBH.ExecuteNonQueryAsync(deleteQuery, getImageParams);
+            if (!string.IsNullOrEmpty(imagePath))
+            {
+                var uploadsFolder = _env.WebRootPath ?? _env.ContentRootPath;
+                var fullImagePath = Path.Combine(uploadsFolder, "Student_images", imagePath);
+
+                if (System.IO.File.Exists(fullImagePath))
+                {
+                    System.IO.File.Delete(fullImagePath);
+                }
+            }
+
+            return Ok(new { Message = "Student and image deleted successfully" });
+        }
+
+
+
+
+        [HttpPut("EditRegisterdStudent/{id}")]
+        public async Task<IActionResult> EditStudent(int id, [FromForm] RegisterStudent registerStudent)
+        {
+            // Step 1: Retrieve the existing student record to check if it exists and get the current image path
+            string getStudentQuery = "SELECT ImagePath FROM RegisterStudent WHERE StudentID = @StudentID";
+            var getStudentParams = new Dictionary<string, object>
+    {
+        { "@StudentID", id }
+    };
+
+            var student = await _registerStudentDBH.ExecuteQueryAsync(getStudentQuery, getStudentParams);
+
+            if (student == null || student.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "Student not found" });
+            }
+
+            var existingImagePath = student.Rows[0]["ImagePath"].ToString();
+
+            string newImagePath = existingImagePath;
+
+            if (registerStudent.StudentImg != null && registerStudent.StudentImg.Length > 0)
+            {
+                var uploadsFolder = _env.WebRootPath ?? _env.ContentRootPath;
+                uploadsFolder = Path.Combine(uploadsFolder, "Student_images");
+
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+                var uniqueFileName = Guid.NewGuid().ToString() + "_" + registerStudent.StudentImg.FileName;
+                var newFilePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var stream = new FileStream(newFilePath, FileMode.Create))
+                {
+                    await registerStudent.StudentImg.CopyToAsync(stream);
+                }
+
+                newImagePath = uniqueFileName;
+
+                if (!string.IsNullOrEmpty(existingImagePath))
+                {
+                    var oldFilePath = Path.Combine(uploadsFolder, existingImagePath);
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        System.IO.File.Delete(oldFilePath);
+                    }
+                }
+            }
+            string updateQuery = "UPDATE RegisterStudent SET StudentName = @StudentName, DateOfBirth = @DateOfBirth, Gender = @Gender, BloodGroup = @BloodGroup, " +
+                                 "FathersName = @FathersName, MothersName = @MothersName, FatherOccupation = @FatherOccupation, MotherOccupation = @MotherOccupation, " +
+                                 "FamilyIncome = @FamilyIncome, Mobile = @Mobile, Email = @Email, State = @State, District = @District, Pincode = @Pincode, " +
+                                 "Address = @Address, ImagePath = @ImagePath, Class = @Class, SectionId = @SectionId " +
+                                 "WHERE StudentID = @StudentID";
+
+            var updateParams = new Dictionary<string, object>
+    {
+        { "@StudentID", id },
+        { "@StudentName", registerStudent.StudentName },
+        { "@DateOfBirth", registerStudent.DateOfBirth },
+        { "@Gender", registerStudent.Gender },
+        { "@BloodGroup", registerStudent.BloodGroup },
+        { "@FathersName", registerStudent.FathersName },
+        { "@MothersName", registerStudent.MothersName },
+        { "@FatherOccupation", registerStudent.FatherOccupation },
+        { "@MotherOccupation", registerStudent.MotherOccupation },
+        { "@FamilyIncome", registerStudent.FamilyIncome },
+        { "@Mobile", registerStudent.Mobile },
+        { "@Email", registerStudent.Email },
+        { "@State", registerStudent.State },
+        { "@District", registerStudent.District },
+        { "@Pincode", registerStudent.Pincode },
+        { "@Address", registerStudent.Address },
+        { "@ImagePath", newImagePath },
+        { "@Class", registerStudent.Class },
+        { "@SectionId", registerStudent.SectionId }
+    };
+
+            await _registerStudentDBH.ExecuteNonQueryAsync(updateQuery, updateParams);
+
+            return Ok(new { Message = "Student updated successfully", ImagePath = newImagePath });
+        }
+
 
 
     }
