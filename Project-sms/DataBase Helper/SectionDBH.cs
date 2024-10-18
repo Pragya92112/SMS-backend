@@ -53,12 +53,12 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public void DeleteSectionById(int ClassId)
+        public void DeleteSectionById(int SectionId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM Sections WHERE ClassId = @ClassId", conn);
-                cmd.Parameters.AddWithValue("@ClassId", ClassId);
+                SqlCommand cmd = new SqlCommand("DELETE FROM Sections WHERE SectionId = @SectionId", conn);
+                cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -66,14 +66,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateSection GetSectionRowById(int ClassId)
+        public CreateSection GetSectionRowById(int SectionId)
         {
             CreateSection section = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SectionId,SectionName,ClassId FROM Sections WHERE ClassId = @ClassId", conn);
-                cmd.Parameters.AddWithValue("@ClassId", ClassId);
+                SqlCommand cmd = new SqlCommand("SELECT SectionId,SectionName,ClassId FROM Sections WHERE SectionId = @SectionId", conn);
+                cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
