@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using static System.Collections.Specialized.BitVector32;
 
 namespace Project_sms.Controllers
 {
@@ -31,16 +32,16 @@ namespace Project_sms.Controllers
         }
 
         [HttpDelete("{SectionId}")]
-        public IActionResult DeleteSection(int ClassId)
+        public IActionResult DeleteSection(int SectionId)
         {
-            _sectionDBH.DeleteSectionById(ClassId);
+            _sectionDBH.DeleteSectionById(SectionId);
             return Ok(new { Message = "Sections row deleted successfully" });
         }
 
         [HttpGet("row/{SectionId}")]
-        public IActionResult GetSectionRow(int ClassId)
+        public IActionResult GetSectionRow(int SectionId)
         {
-            var timetableRow = _sectionDBH.GetSectionRowById(ClassId);
+            var timetableRow = _sectionDBH.GetSectionRowById(SectionId);
             if (timetableRow == null)
             {
                 return NotFound(new { Message = "Section row not found" });
@@ -50,9 +51,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("{SectionId}")]
-        public IActionResult UpdateSection(int ClassId, [FromBody] CreateSection sections)
+        public IActionResult UpdateSection(int SectionId, [FromBody] CreateSection sections)
         {
-            if (sections.ClassId != ClassId)
+            if (sections.SectionId != SectionId)
             {
                 return BadRequest(new { Message = "Section ID mismatch" });
             }

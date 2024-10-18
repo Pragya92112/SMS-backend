@@ -31,16 +31,16 @@ namespace Project_sms.Controllers
         }
 
         [HttpDelete("{SubjectId}")]
-        public IActionResult DeleteSubject(int SectionId)
+        public IActionResult DeleteSubject(int SubjectId)
         {
-            _subjectDBH.DeleteSubjectById(SectionId);
+            _subjectDBH.DeleteSubjectById(SubjectId);
             return Ok(new { Message = "Subject row deleted successfully" });
         }
 
         [HttpGet("row/{SubjectId}")]
-        public IActionResult GetSubjectRow(int SectionId)
+        public IActionResult GetSubjectRow(int SubjectId)
         {
-            var timetableRow = _subjectDBH.GetSubjectRowById(SectionId);
+            var timetableRow = _subjectDBH.GetSubjectRowById(SubjectId);
             if (timetableRow == null)
             {
                 return NotFound(new { Message = "Subject row not found" });
@@ -50,9 +50,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("{SubjectId}")]
-        public IActionResult UpdateSubject(int SectionId, [FromBody] CreateSubject subject)
+        public IActionResult UpdateSubject(int SubjectId, [FromBody] CreateSubject subject)
         {
-            if (subject.SectionId != SectionId)
+            if (subject.SubjectId != SubjectId)
             {
                 return BadRequest(new { Message = "Subject ID mismatch" });
             }

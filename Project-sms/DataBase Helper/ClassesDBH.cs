@@ -92,7 +92,7 @@ namespace Project_sms.DataBase_Helper
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 SqlCommand cmd = new SqlCommand("UPDATE Classes SET ClassName = @ClassName WHERE ClassId = @ClassId", conn);
-                cmd.Parameters.AddWithValue("@ClassId", classes.ClassId);
+               
                 cmd.Parameters.AddWithValue("@ClassName", classes.ClassName);
 
                 conn.Open();
