@@ -85,46 +85,14 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudentByID{id}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
-            string query = @"
-        SELECT 
-            rs.StudentID, 
-            rs.StudentName, 
-            rs.DateOfBirth, 
-            rs.Gender, 
-            rs.BloodGroup, 
-            rs.FathersName, 
-            rs.MothersName, 
-            rs.FatherOccupation, 
-            rs.MotherOccupation, 
-            rs.FamilyIncome, 
-            rs.Mobile, 
-            rs.Email, 
-            s.StateName AS State, 
-            d.DistrictName AS District, 
-            rs.Pincode, 
-            rs.Address, 
-            rs.ImagePath, 
-            c.ClassName AS Class,  
-            sec.SectionName AS Section,  
-            rs.Password, 
-            rs.EnrollmentDate 
-        FROM 
-            RegisterStudent rs
-        INNER JOIN 
-            States s ON rs.State = s.StateId
-        INNER JOIN 
-            Districts d ON rs.District = d.DistrictId
-        INNER JOIN 
-            Classes c ON rs.Class = c.ClassId
-        INNER JOIN 
-            Sections sec ON rs.SectionId = sec.SectionId
-        WHERE 
-            rs.StudentID = @StudentID";
+            string query = "SELECT StudentID, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId,Password,EnrollmentDate " +
+                           "FROM RegisterStudent WHERE StudentID = @StudentID";
 
             var parameters = new Dictionary<string, object>
-    {
-        { "@StudentID", id }
-    };
+{
+    { "@StudentID", id }
+};
 
             var student = await _registerStudentDBH.ExecuteQueryAsync(query, parameters);
 
@@ -149,15 +117,15 @@ namespace Project_sms.Controllers
                 FamilyIncome = Convert.ToDecimal(result["FamilyIncome"]),
                 Mobile = result["Mobile"].ToString(),
                 Email = result["Email"].ToString(),
-                State = result["State"].ToString(),  
-                District = result["District"].ToString(), 
+                State = result["State"].ToString(),
+                District = result["District"].ToString(),
                 Pincode = result["Pincode"].ToString(),
                 Address = result["Address"].ToString(),
                 ImagePath = result["ImagePath"].ToString(),
-                Class = result["Class"].ToString(),  
-                Section = result["Section"].ToString(),  
+                Class = result["Class"].ToString(),
+                SectionId = Convert.ToInt32(result["SectionId"].ToString()),
                 Password = result["Password"].ToString(),
-                EnrollmentDate = Convert.ToDateTime(result["EnrollmentDate"]).ToString("yyyy-MM-dd")
+                EnrollmentDate = result["EnrollmentDate"].ToString()
             });
         }
 
