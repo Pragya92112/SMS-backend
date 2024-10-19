@@ -134,9 +134,41 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudentsBySectionID{id}")]
         public async Task<IActionResult> GetStudentsBySectionID(int id)
         {
-            string query = "SELECT StudentID, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
-                           "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId,Password,EnrollmentDate " +
-                           "FROM RegisterStudent WHERE SectionId = @SectionId";
+            string query = @"
+        SELECT 
+            rs.StudentID, 
+            rs.StudentName, 
+            rs.DateOfBirth, 
+            rs.Gender, 
+            rs.BloodGroup, 
+            rs.FathersName, 
+            rs.MothersName, 
+            rs.FatherOccupation, 
+            rs.MotherOccupation, 
+            rs.FamilyIncome, 
+            rs.Mobile, 
+            rs.Email, 
+            s.StateName AS State, 
+            d.DistrictName AS District, 
+            rs.Pincode, 
+            rs.Address, 
+            rs.ImagePath, 
+            c.ClassName AS Class, 
+            sec.SectionName AS Section, 
+            rs.Password, 
+            rs.EnrollmentDate 
+        FROM 
+            RegisterStudent rs
+        INNER JOIN 
+            States s ON rs.State = s.StateId
+        INNER JOIN 
+            Districts d ON rs.District = d.DistrictId
+        INNER JOIN 
+            Classes c ON rs.Class = c.ClassId
+        INNER JOIN 
+            Sections sec ON rs.SectionId = sec.SectionId
+        WHERE 
+            rs.SectionId = @SectionId";
 
             var parameters = new Dictionary<string, object>
     {
@@ -156,7 +188,7 @@ namespace Project_sms.Controllers
             {
                 result.Add(new
                 {
-                    StudentID= Convert.ToInt32(row["StudentID"].ToString()),
+                    StudentID = Convert.ToInt32(row["StudentID"].ToString()),
                     StudentName = row["StudentName"].ToString(),
                     DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
                     Gender = row["Gender"].ToString(),
@@ -174,14 +206,15 @@ namespace Project_sms.Controllers
                     Address = row["Address"].ToString(),
                     ImagePath = row["ImagePath"].ToString(),
                     Class = row["Class"].ToString(),
-                    SectionId = Convert.ToInt32(row["SectionId"].ToString()),
+                    Section = row["Section"].ToString(),
                     Password = row["Password"].ToString(),
-                    EnrollmentDate = row["EnrollmentDate"].ToString()
+                    EnrollmentDate = Convert.ToDateTime(row["EnrollmentDate"])
                 });
             }
 
             return Ok(result);
         }
+
 
 
         [HttpDelete("DeleteStudent/{id}")]
