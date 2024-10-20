@@ -131,7 +131,7 @@ namespace Project_sms.Controllers
 
 
 
-        [HttpGet("GetStudentsBySectionID{id}")]
+        [HttpGet("GetStudentsBySectionID/{id}")]
         public async Task<IActionResult> GetStudentsBySectionID(int id)
         {
             string query = @"
@@ -156,7 +156,8 @@ namespace Project_sms.Controllers
             c.ClassName AS Class, 
             sec.SectionName AS Section, 
             rs.Password, 
-            rs.EnrollmentDate 
+            rs.EnrollmentDate ,
+            rs.SectionId
         FROM 
             RegisterStudent rs
         INNER JOIN 
@@ -208,7 +209,8 @@ namespace Project_sms.Controllers
                     Class = row["Class"].ToString(),
                     Section = row["Section"].ToString(),
                     Password = row["Password"].ToString(),
-                    EnrollmentDate = Convert.ToDateTime(row["EnrollmentDate"])
+                    EnrollmentDate = Convert.ToDateTime(row["EnrollmentDate"]),
+                    SectionId =Convert.ToInt32(row["SectionId"].ToString()),
                 });
             }
 
