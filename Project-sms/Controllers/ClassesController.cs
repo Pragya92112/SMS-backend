@@ -31,14 +31,14 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpDelete("{ClassId}")]
+        [HttpDelete("DeleteClass/{ClassId}")]
         public IActionResult DeleteClasses(int ClassId)
         {
             _classesDBH.DeleteClassesById(ClassId);
             return Ok(new { Message = "Classes row deleted successfully" });
         }
 
-        [HttpGet("row/{ClassId}")]
+        [HttpGet("GetClassByID/{ClassId}")]
         public IActionResult GetClassesRow(int ClassId)
         {
             var timetableRow = _classesDBH.GetClassesRowById(ClassId);
@@ -50,7 +50,7 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpPut("{ClassId}")]
+        [HttpPut("UpdateClass/{ClassId}")]
         public IActionResult UpdateClasses(int ClassId, [FromBody] CreateClasses classes)
         {
             if (classes.ClassId != ClassId)
