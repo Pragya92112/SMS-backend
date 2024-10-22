@@ -73,6 +73,7 @@ namespace Project_sms.Controllers
                 { "@ImagePath", uniqueFileName },
                 { "@Class", registerStudent.Class },
                 { "@SectionId", registerStudent.SectionId },
+                
             };
 
             await _registerStudentDBH.ExecuteNonQueryAsync(query, parameters);
