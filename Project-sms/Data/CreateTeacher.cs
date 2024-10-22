@@ -5,7 +5,7 @@ namespace Project_sms.Data
     public class CreateTeacher
     {
 
-        public int EnrollmentNumber { get; set; }
+   
         public string Name { get; set; }
         public IFormFile ImagePath { get; set; }
         public string Gender { get; set; }
@@ -21,6 +21,9 @@ namespace Project_sms.Data
         public string TeachSubject { get; set; }
         public string ExperienceOfTeaching { get; set; }
         public string AdditionalText { get; set; }
+
        
+
+
     }
 }

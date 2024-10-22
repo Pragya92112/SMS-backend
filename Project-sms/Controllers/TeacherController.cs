@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using System.Data;
 
 namespace Project_sms.Controllers
 {
@@ -79,11 +80,14 @@ namespace Project_sms.Controllers
         public async Task<IActionResult>GetTeacherById(int id)
         { 
 
-            string query = "SELECT EnrollmentNumber, Name, ImagePath, Gender, DOB, Email, Contact, State ,District,Pincode, StreetAddress, Qualification, TeachClasses, TeachSubject, ExperienceOfTeaching, AdditionalText FROM AddTeachers WHERE EnrollmentNumber = @EnrollmentNumber";
+            string query = "SELECT EnrollmentNumber, Name, ImagePath, Gender, DOB," +
+                " Email, Contact, State ,District,Pincode, StreetAddress, Qualification," +
+                " TeachClasses, TeachSubject, ExperienceOfTeaching, AdditionalText," +
+                "Password,CreatedDate FROM AddTeachers WHERE EnrollmentNumber = @EnrollmentNumber";
 
             var parameters = new Dictionary<string, object>
 {
-    { "@EnrollmentNumber", id }
+           { "@EnrollmentNumber", id }
 };
 
             var teacher = await _teacherDBH.ExecuteQueryAsync(query, parameters);
@@ -113,13 +117,200 @@ namespace Project_sms.Controllers
                 TeachSubject = result["TeachSubject"].ToString(),
                 ExperienceOfTeaching = result["ExperienceOfTeaching"].ToString(),
                 AdditionalText = result["AdditionalText"].ToString(),
+                Password = result["Password"].ToString(),
+                CreatedDate = result["CreatedDate"].ToString(),
 
 
             });
         }
 
+        [HttpGet("GetTeachersBySectionID/{id}")]
+        public async Task<IActionResult>GetTeachersBySectionID(int id)
+        {
+            string query = @"
+        SELECT 
+            rs.EnrollmentNumber, 
+            rs.Name, 
+            rs.ImagePath, 
+            rs.Gender, 
+            rs.DOB, 
+            rs.Email, 
+            rs.Contact, 
+            s.StateName AS State, 
+            d.DistrictName AS District, 
+            rs.Pincode, 
+            rs.StreetAddress, 
+            rs.Qualification,  
+            rs.TeachClasses, 
+            rs.TeachSubject, 
+            rs.ExperienceOfTeaching, 
+            rs.AdditionalText, 
+        FROM 
+            AddTeachers rs
+        INNER JOIN 
+            States s ON rs.State = s.StateId
+        INNER JOIN 
+            Districts d ON rs.District = d.DistrictId
+        WHERE 
+            rs.EnrollmentNumber = @EnrollmentNumber";
+
+            var parameters = new Dictionary<string, object>
+    {
+        { "@EnrollmentNumber", id }
+    };
+
+            var teachers = await _teacherDBH.ExecuteQueryAsync(query, parameters);
+
+            if (teachers == null || teachers.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "No teachers found for this section" });
+            }
+
+            var result = new List<object>();
+
+            foreach (DataRow row in teachers.Rows)
+            {
+                result.Add(new
+                {
+                    EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"].ToString()),
+                    Name = row["Name"].ToString(),
+                    Gender = row["Gender"].ToString(),
+                    ImagePath = row["ImagePath"].ToString(),
+                    DOB = Convert.ToDateTime(row["DOB"]),
+                    Email = row["Email"].ToString(),
+                    Contact = row["Contact"].ToString(),
+                    State = row["State"].ToString(),
+                    District = row["District"].ToString(),
+                    Pincode = row["Pincode"].ToString(),
+                    StreetAddress = row["StreetAddress"].ToString(),
+                    Qualification = row["Qualification"].ToString(),
+                    TeachClasses = row["TeachClasses"].ToString(),
+                    TeachSubject = row["TeachSubject"].ToString(),
+                    ExperienceOfTeaching = row["ExperienceOfTeaching"].ToString(),
+                    AdditionalText = row["AdditionalText"].ToString(),
+                });
+            }
+
+            return Ok(result);
+        }
 
 
+
+
+        [HttpDelete("DeleteTeacher/{id}")]
+        public async Task<IActionResult>DeleteTeacher(int id)
+        {
+
+            string getImageQuery = "SELECT ImagePath FROM AddTeachers WHERE EnrollmentNumber = @EnrollmentNumber";
+            var getImageParams = new Dictionary<string, object>
+    {
+        { "@EnrollmentNumber", id }
+    };
+
+            var teacher = await _teacherDBH.ExecuteQueryAsync(getImageQuery, getImageParams);
+
+            if (teacher == null || teacher.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "Student not found" });
+            }
+
+            var imagePath = teacher.Rows[0]["ImagePath"].ToString();
+            string deleteQuery = "DELETE FROM AddTeachers WHERE EnrollmentNumber = @EnrollmentNumber";
+            await _teacherDBH.ExecuteNonQueryAsync(deleteQuery, getImageParams);
+            if (!string.IsNullOrEmpty(imagePath))
+            {
+                var uploadsFolder = _env.WebRootPath ?? _env.ContentRootPath;
+                var fullImagePath = Path.Combine(uploadsFolder, "Teacher_images", imagePath);
+
+                if (System.IO.File.Exists(fullImagePath))
+                {
+                    System.IO.File.Delete(fullImagePath);
+                }
+            }
+
+            return Ok(new { Message = "Teacher and image deleted successfully" });
+        }
+
+
+
+        [HttpPut("EditRegisterdTeacher/{id}")]
+        public async Task<IActionResult> EditTeacher(int id, [FromForm] CreateTeacher teacher)
+        {
+
+            string getStudentQuery = "SELECT ImagePath FROM AddTeachers WHERE EnrollmentNumber = @EnrollmentNumber";
+            var getStudentParams = new Dictionary<string, object>
+    {
+        { "@EnrollmentNumber", id }
+    };
+
+            var student = await _teacherDBH.ExecuteQueryAsync(getStudentQuery, getStudentParams);
+
+            if (student == null || student.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "Teacher not found" });
+            }
+
+            var existingImagePath = student.Rows[0]["ImagePath"].ToString();
+
+            string newImagePath = existingImagePath;
+
+            if (teacher.ImagePath != null && teacher.ImagePath.Length > 0)
+            {
+                var uploadsFolder = _env.WebRootPath ?? _env.ContentRootPath;
+                uploadsFolder = Path.Combine(uploadsFolder, "Teacher_images");
+
+                if (!Directory.Exists(uploadsFolder))
+                {
+                    Directory.CreateDirectory(uploadsFolder);
+                }
+                var uniqueFileName = Guid.NewGuid().ToString() + "_" + teacher.ImagePath.FileName;
+                var newFilePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+                using (var stream = new FileStream(newFilePath, FileMode.Create))
+                {
+                    await teacher.ImagePath.CopyToAsync(stream);
+                }
+
+                newImagePath = uniqueFileName;
+
+                if (!string.IsNullOrEmpty(existingImagePath))
+                {
+                    var oldFilePath = Path.Combine(uploadsFolder, existingImagePath);
+                    if (System.IO.File.Exists(oldFilePath))
+                    {
+                        System.IO.File.Delete(oldFilePath);
+                    }
+                }
+            }
+            string updateQuery = "UPDATE AddTeachers SET Name = @Name, ImagePath = @ImagePath, Gender = @Gender, DOB = @DOB, " +
+                "Email = @Email,Contact=@Contact,State=@State,District=@District,Pincode=@Pincode,StreetAddress=@StreetAddress,Qualification=@Qualification,TeachClasses=@TeachClasses,TeachSubject=@TeachSubject,ExperienceOfTeaching=@ExperienceOfTeaching,AdditionalText=@AdditionalText WHERE EnrollmentNumber = @EnrollmentNumber";
+
+                                
+
+            var updateParams = new Dictionary<string,object>
+    {
+        { "@EnrollmentNumber", id },
+        { "@Name", teacher.Name },
+        { "@ImagePath", newImagePath },
+        { "@Gender", teacher.Gender },
+        { "@DOB", teacher.DOB },
+        { "@Email", teacher.Email },
+        { "@Contact", teacher.Contact },
+        { "@State", teacher.State },
+        { "@District", teacher.District },
+        { "@Pincode", teacher.Pincode },
+        { "@StreetAddress", teacher.StreetAddress },
+        { "@Qualification", teacher.Qualification },
+        { "@TeachClasses", teacher.TeachClasses },
+        { "@TeachSubject", teacher.TeachSubject },
+        { "@ExperienceOfTeaching", teacher.ExperienceOfTeaching },
+        { "@AdditionalText", teacher.AdditionalText },
+    };
+
+            await _teacherDBH.ExecuteNonQueryAsync(updateQuery, updateParams);
+
+            return Ok(new { Message = "Teacher updated successfully", ImagePath = newImagePath });
+        }
 
     }
 }
