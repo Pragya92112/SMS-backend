@@ -38,7 +38,7 @@ namespace Project_sms.Controllers
             return Ok(new { Message = "Classes row deleted successfully" });
         }
 
-        [HttpGet("row/{ClassId}")]
+        [HttpGet("GetClassByID/{ClassId}")]
         public IActionResult GetClassesRow(int ClassId)
         {
             var timetableRow = _classesDBH.GetClassesRowById(ClassId);
