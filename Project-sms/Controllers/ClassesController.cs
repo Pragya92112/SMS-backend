@@ -31,7 +31,7 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpDelete("{ClassId}")]
+        [HttpDelete("DeleteClass/{ClassId}")]
         public IActionResult DeleteClasses(int ClassId)
         {
             _classesDBH.DeleteClassesById(ClassId);
@@ -50,7 +50,7 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpPut("{ClassId}")]
+        [HttpPut("UpdateClass/{ClassId}")]
         public IActionResult UpdateClasses(int ClassId, [FromBody] CreateClasses classes)
         {
             if (classes.ClassId != ClassId)
