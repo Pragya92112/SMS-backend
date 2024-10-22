@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Project_sms;
 using Project_sms.DataBase_Helper;
 
@@ -146,6 +147,10 @@ builder.Services.AddSingleton<TeacherNotificationDBH>(provider =>
     return new TeacherNotificationDBH(connectionString);
 });
 
+
+// Teacher Builder
+
+builder.Services.AddSingleton<TeacherDBH>();
 
 
 

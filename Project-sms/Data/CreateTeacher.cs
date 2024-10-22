@@ -1,11 +1,15 @@
-﻿namespace Project_sms.Data
+﻿using Microsoft.VisualBasic;
+
+namespace Project_sms.Data
 {
     public class CreateTeacher
     {
+
+        public int EnrollmentNumber { get; set; }
         public string Name { get; set; }
         public IFormFile ImagePath { get; set; }
         public string Gender { get; set; }
-        public string DOB { get; set; }
+        public DateTime DOB { get; set; }
         public string Email { get; set; }
         public string Contact { get; set; }
         public string State { get; set; }
