@@ -18,12 +18,6 @@ builder.Services.AddSingleton<heplSupportDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new heplSupportDBH(connectionString);
 });
-
-builder.Services.AddSingleton<TeacherDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new TeacherDBH(connectionString);
-});
 builder.Services.AddScoped<StateRepository>(provider =>
 {
     var configuration = provider.GetRequiredService<IConfiguration>();

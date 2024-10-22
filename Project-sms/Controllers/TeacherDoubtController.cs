@@ -9,9 +9,9 @@ namespace Project_sms.Controllers
     [ApiController]
     public class TeacherDoubtController : ControllerBase
     {
-        private readonly TeacherDBH _teacherDBH;
+        private readonly TeacherDoubtDBH _teacherDBH;
 
-        public TeacherDoubtController(TeacherDBH teacherDBH)
+        public TeacherDoubtController(TeacherDoubtDBH teacherDBH)
         {
             _teacherDBH = teacherDBH;
         }
