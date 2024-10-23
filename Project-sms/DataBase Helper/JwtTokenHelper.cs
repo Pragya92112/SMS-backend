@@ -14,13 +14,14 @@ namespace Project_sms.DataBase_Helper
             _configuration = configuration;
         }
 
-        public string GenerateToken(int studentId)
+        public string GenerateToken(int id, string role)
         {
             var claims = new[]
             {
-            new Claim(JwtRegisteredClaimNames.Sub, studentId.ToString()),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
+                new Claim(JwtRegisteredClaimNames.Sub, id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim(ClaimTypes.Role, role)
+            };
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
