@@ -52,12 +52,12 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public void DeleteQuestionById(int QuizID)
+        public void DeleteQuestionById(int QuestionID)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM Question WHERE QuizID = @QuizID", conn);
-                cmd.Parameters.AddWithValue("@QuizID", QuizID);
+                SqlCommand cmd = new SqlCommand("DELETE FROM Question WHERE QuestionID = @QuestionID", conn);
+                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -65,14 +65,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateQuestion GetQuestionRowById(int QuizID)
+        public CreateQuestion GetQuestionRowById(int QuestionID)
         {
             CreateQuestion question = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT QuestionID,QuestionText,QuizID FROM Question WHERE QuizID = @QuizID", conn);
-                cmd.Parameters.AddWithValue("@QuizID", QuizID);
+                SqlCommand cmd = new SqlCommand("SELECT QuestionID,QuestionText,QuizID FROM Question WHERE QuestionID = @QuestionID", conn);
+                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
