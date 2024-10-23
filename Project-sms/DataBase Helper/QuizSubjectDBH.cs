@@ -53,12 +53,12 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        public void DeleteQuizSubjectById(int SectionId)
+        public void DeleteQuizSubjectById(int SubjectId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM QuizSubject WHERE SectionId = @SectionId", conn);
-                cmd.Parameters.AddWithValue("@SectionId", SectionId);
+                SqlCommand cmd = new SqlCommand("DELETE FROM QuizSubject WHERE SubjectId = @SubjectId", conn);
+                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -66,14 +66,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateQuiz GetQuizRowById(int SectionId)
+        public CreateQuiz GetQuizRowById(int SubjectId)
         {
             CreateQuiz quiz = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,SectionId FROM QuizSubject WHERE SectionId = @SectionId", conn);
-                cmd.Parameters.AddWithValue("@SectionId", SectionId);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,SectionId FROM QuizSubject WHERE SubjectId = @SubjectId", conn);
+                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -83,8 +83,7 @@ namespace Project_sms.DataBase_Helper
                     {
                         SubjectId = (int)reader["SubjectId"],
                         SubjectName = reader["SubjectName"].ToString(),
-                        SubjectCode = reader["SubjectCode"].ToString(),
-                        SectionId = (int)reader["SectionId"]
+                        SubjectCode = reader["SubjectCode"].ToString()
                     };
                 }
             }
@@ -98,8 +97,8 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("UPDATE QuizSubject SET SubjectName = @SubjectName,SubjectCode = @SubjectCode WHERE SectionId = @SectionId", conn);
-                cmd.Parameters.AddWithValue("@SectionId", quiz.SectionId);
+                SqlCommand cmd = new SqlCommand("UPDATE QuizSubject SET SubjectName = @SubjectName,SubjectCode = @SubjectCode WHERE SubjectId = @SubjectId", conn);
+                cmd.Parameters.AddWithValue("@SubjectId", quiz.SubjectId);
                 cmd.Parameters.AddWithValue("@SubjectName", quiz.SubjectName);
                 cmd.Parameters.AddWithValue("@SubjectCode", quiz.SubjectCode);
 
