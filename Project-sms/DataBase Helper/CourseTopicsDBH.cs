@@ -51,12 +51,12 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        public void DeleteCourseTopicsById(int SubjectId)
+        public void DeleteCourseTopicsById(int TopicsID)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
-                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                SqlCommand cmd = new SqlCommand("DELETE FROM CourseTopics WHERE TopicsID = @TopicsID", conn);
+                cmd.Parameters.AddWithValue("@TopicsID", TopicsID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -64,14 +64,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateCourseTopics GetCourseTopicsRowById(int SubjectId)
+        public CreateCourseTopics GetCourseTopicsRowById(int TopicsID)
         {
             CreateCourseTopics courseTopics = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TopicsID,TopicName,SubjectId FROM CourseTopics WHERE SubjectId = @SubjectId", conn);
-                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                SqlCommand cmd = new SqlCommand("SELECT TopicsID,TopicName,SubjectId FROM CourseTopics WHERE TopicsID = @TopicsID", conn);
+                cmd.Parameters.AddWithValue("@TopicsID", TopicsID);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 

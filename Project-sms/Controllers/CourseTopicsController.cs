@@ -31,17 +31,17 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpDelete("{CourseTopicsId}")]
-        public IActionResult DeleteCourseTopics(int SubjectId)
+        [HttpDelete("DeleteCourseTopicByID{TopicsID}")]
+        public IActionResult DeleteCourseTopics(int TopicsID)
         {
-            _courseTopicsDBH.DeleteCourseTopicsById(SubjectId);
+            _courseTopicsDBH.DeleteCourseTopicsById(TopicsID);
             return Ok(new { Message = "CourseTopics row deleted successfully" });
         }
 
         [HttpGet("row/{TopicsID}")]
-        public IActionResult GetTimeTableRow(int SubjectId)
+        public IActionResult GetTimeTableRow(int TopicsID)
         {
-            var timetableRow = _courseTopicsDBH.GetCourseTopicsRowById(SubjectId);
+            var timetableRow = _courseTopicsDBH.GetCourseTopicsRowById(TopicsID);
             if (timetableRow == null)
             {
                 return NotFound(new { Message = "CourseTopics row not found" });
@@ -51,9 +51,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("{TopicsID}")]
-        public IActionResult UpdateCourseTopics(int SubjectId, [FromBody] CreateCourseTopics courseTopics)
+        public IActionResult UpdateCourseTopics(int TopicsID, [FromBody] CreateCourseTopics courseTopics)
         {
-            if (courseTopics.SubjectId != SubjectId)
+            if (courseTopics.TopicsID != TopicsID)
             {
                 return BadRequest(new { Message = "CourseTopics ID mismatch" });
             }
