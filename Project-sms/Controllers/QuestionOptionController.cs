@@ -31,16 +31,16 @@ namespace Project_sms.Controllers
         }
 
         [HttpDelete("{OptionID}")]
-        public IActionResult DeleteQuestionOption(int QuestionID)
+        public IActionResult DeleteQuestionOption(int OptionID)
         {
-            _questionOptionDBH.DeleteQuestionOptionById(QuestionID);
+            _questionOptionDBH.DeleteQuestionOptionById(OptionID);
             return Ok(new { Message = "QuestionOption row deleted successfully" });
         }
 
         [HttpGet("row/{OptionID}")]
-        public IActionResult GetQuestionOptionRow(int QuestionID)
+        public IActionResult GetQuestionOptionRow(int OptionID)
         {
-            var timetableRow = _questionOptionDBH.GetQuestionOptionRowById(QuestionID);
+            var timetableRow = _questionOptionDBH.GetQuestionOptionRowById(OptionID);
             if (timetableRow == null)
             {
                 return NotFound(new { Message = "QuestionOption row not found" });
@@ -50,9 +50,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("{OptionID}")]
-        public IActionResult UpdateQuestion(int QuestionID, [FromBody] CreateQuestionOption questionoption)
+        public IActionResult UpdateQuestion(int OptionID, [FromBody] CreateQuestionOption questionoption)
         {
-            if (questionoption.QuestionID != QuestionID)
+            if (questionoption.OptionID != OptionID)
             {
                 return BadRequest(new { Message = "QuestionOption ID mismatch" });
             }

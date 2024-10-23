@@ -54,12 +54,12 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public void DeleteQuestionOptionById(int QuestionID)
+        public void DeleteQuestionOptionById(int OptionID)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM QuestionOption WHERE QuestionID = @QuestionID", conn);
-                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
+                SqlCommand cmd = new SqlCommand("DELETE FROM QuestionOption WHERE OptionID = @OptionID", conn);
+                cmd.Parameters.AddWithValue("@OptionID", OptionID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -67,14 +67,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateQuestionOption GetQuestionOptionRowById(int QuestionID)
+        public CreateQuestionOption GetQuestionOptionRowById(int OptionID)
         {
             CreateQuestionOption questionOption = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT OptionID,OptionText,IsCorrect,QuestionID FROM QuestionOption WHERE QuestionID = @QuestionID", conn);
-                cmd.Parameters.AddWithValue("@QuestionID", QuestionID);
+                SqlCommand cmd = new SqlCommand("SELECT OptionID,OptionText,IsCorrect,QuestionID FROM QuestionOption WHERE OptionID = @OptionID", conn);
+                cmd.Parameters.AddWithValue("@OptionID", OptionID);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -85,7 +85,6 @@ namespace Project_sms.DataBase_Helper
                         OptionID = (int)reader["OptionID"],
                         OptionText = reader["OptionText"].ToString(),
                         IsCorrect = reader["IsCorrect"].ToString(),
-                        QuestionID = (int)reader["QuestionID"]
                     };
                 }
             }
@@ -101,6 +100,7 @@ namespace Project_sms.DataBase_Helper
             {
                 SqlCommand cmd = new SqlCommand("UPDATE QuestionOption SET OptionText = @OptionText,IsCorrect =@IsCorrect WHERE OptionID = @OptionID", conn);
                 cmd.Parameters.AddWithValue("@OptionID", questionoption.OptionID);
+                cmd.Parameters.AddWithValue("@IsCorrect", questionoption.IsCorrect);
                 cmd.Parameters.AddWithValue("@OptionText", questionoption.OptionText);
 
                 conn.Open();
