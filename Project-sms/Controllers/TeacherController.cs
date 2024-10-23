@@ -124,76 +124,7 @@ namespace Project_sms.Controllers
             });
         }
 
-        [HttpGet("GetTeachersBySectionID/{id}")]
-        public async Task<IActionResult>GetTeachersBySectionID(int id)
-        {
-            string query = @"
-        SELECT 
-            rs.EnrollmentNumber, 
-            rs.Name, 
-            rs.ImagePath, 
-            rs.Gender, 
-            rs.DOB, 
-            rs.Email, 
-            rs.Contact, 
-            s.StateName AS State, 
-            d.DistrictName AS District, 
-            rs.Pincode, 
-            rs.StreetAddress, 
-            rs.Qualification,  
-            rs.TeachClasses, 
-            rs.TeachSubject, 
-            rs.ExperienceOfTeaching, 
-            rs.AdditionalText, 
-        FROM 
-            AddTeachers rs
-        INNER JOIN 
-            States s ON rs.State = s.StateId
-        INNER JOIN 
-            Districts d ON rs.District = d.DistrictId
-        WHERE 
-            rs.EnrollmentNumber = @EnrollmentNumber";
-
-            var parameters = new Dictionary<string, object>
-    {
-        { "@EnrollmentNumber", id }
-    };
-
-            var teachers = await _teacherDBH.ExecuteQueryAsync(query, parameters);
-
-            if (teachers == null || teachers.Rows.Count == 0)
-            {
-                return NotFound(new { Message = "No teachers found for this section" });
-            }
-
-            var result = new List<object>();
-
-            foreach (DataRow row in teachers.Rows)
-            {
-                result.Add(new
-                {
-                    EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"].ToString()),
-                    Name = row["Name"].ToString(),
-                    Gender = row["Gender"].ToString(),
-                    ImagePath = row["ImagePath"].ToString(),
-                    DOB = Convert.ToDateTime(row["DOB"]),
-                    Email = row["Email"].ToString(),
-                    Contact = row["Contact"].ToString(),
-                    State = row["State"].ToString(),
-                    District = row["District"].ToString(),
-                    Pincode = row["Pincode"].ToString(),
-                    StreetAddress = row["StreetAddress"].ToString(),
-                    Qualification = row["Qualification"].ToString(),
-                    TeachClasses = row["TeachClasses"].ToString(),
-                    TeachSubject = row["TeachSubject"].ToString(),
-                    ExperienceOfTeaching = row["ExperienceOfTeaching"].ToString(),
-                    AdditionalText = row["AdditionalText"].ToString(),
-                });
-            }
-
-            return Ok(result);
-        }
-
+      
 
 
 
