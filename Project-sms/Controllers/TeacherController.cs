@@ -243,5 +243,60 @@ namespace Project_sms.Controllers
             return Ok(new { Message = "Teacher updated successfully", ImagePath = newImagePath });
         }
 
+
+
+        [HttpGet("GetTeachers")]
+        public async Task<IActionResult> GetTeachers()
+        {
+            string query = "SELECT EnrollmentNumber, Name, ImagePath, Gender, DOB, " +
+                           "Email, Contact, State, District, Pincode, StreetAddress, Qualification, " +
+                           "TeachClasses, TeachSubject, ExperienceOfTeaching, AdditionalText, " +
+                           "Password, CreatedDate FROM AddTeachers";
+
+            var parameters = new Dictionary<string, object>();
+
+            var teacherData = await _teacherDBH.ExecuteQueryAsync(query, parameters);
+
+            if (teacherData == null || teacherData.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "No teachers found" });
+            }
+
+         
+            var teachersList = new List<object>();
+
+      
+            foreach (DataRow row in teacherData.Rows)
+            {
+                var teacher = new
+                {
+                    EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"].ToString()),
+                    Name = row["Name"].ToString(),
+                    ImagePath = row["ImagePath"].ToString(),
+                    Gender = row["Gender"].ToString(),
+                    DOB = Convert.ToDateTime(row["DOB"]),
+                    Email = row["Email"].ToString(),
+                    Contact = row["Contact"].ToString(),
+                    State = row["State"].ToString(),
+                    District = row["District"].ToString(),
+                    Pincode = row["Pincode"].ToString(),
+                    StreetAddress = row["StreetAddress"].ToString(),
+                    Qualification = row["Qualification"].ToString(),
+                    TeachClasses = row["TeachClasses"].ToString(),
+                    TeachSubject = row["TeachSubject"].ToString(),
+                    ExperienceOfTeaching = row["ExperienceOfTeaching"].ToString(),
+                    AdditionalText = row["AdditionalText"].ToString(),
+                    Password = row["Password"].ToString(),
+                    CreatedDate = row["CreatedDate"].ToString(),
+                };
+
+                teachersList.Add(teacher);
+            }
+
+            return Ok(teachersList);
+        }
+
+
+
     }
 }
