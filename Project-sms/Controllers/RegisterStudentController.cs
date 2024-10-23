@@ -86,13 +86,13 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudentByID{id}")]
         public async Task<IActionResult> GetStudentById(int id)
         {
-            string query = "SELECT StudentID, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
+            string query = "SELECT EnrollmentNumber, StudentName, DateOfBirth, Gender, BloodGroup, FathersName, MothersName, FatherOccupation, " +
                            "MotherOccupation, FamilyIncome, Mobile, Email, State, District, Pincode, Address, ImagePath, Class, SectionId,Password,EnrollmentDate " +
-                           "FROM RegisterStudent WHERE StudentID = @StudentID";
+                           "FROM RegisterStudent WHERE EnrollmentNumber = @EnrollmentNumber";
 
             var parameters = new Dictionary<string, object>
 {
-    { "@StudentID", id }
+    { "@EnrollmentNumber", id }
 };
 
             var student = await _registerStudentDBH.ExecuteQueryAsync(query, parameters);
@@ -106,7 +106,7 @@ namespace Project_sms.Controllers
 
             return Ok(new
             {
-                StudentID = Convert.ToInt32(result["StudentID"].ToString()),
+                EnrollmentNumber = Convert.ToInt32(result["EnrollmentNumber"].ToString()),
                 StudentName = result["StudentName"].ToString(),
                 DateOfBirth = Convert.ToDateTime(result["DateOfBirth"]),
                 Gender = result["Gender"].ToString(),
@@ -137,7 +137,7 @@ namespace Project_sms.Controllers
         {
             string query = @"
         SELECT 
-            rs.StudentID, 
+            rs.EnrollmentNumber, 
             rs.StudentName, 
             rs.DateOfBirth, 
             rs.Gender, 
@@ -190,7 +190,7 @@ namespace Project_sms.Controllers
             {
                 result.Add(new
                 {
-                    StudentID = Convert.ToInt32(row["StudentID"].ToString()),
+                    EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"].ToString()),
                     StudentName = row["StudentName"].ToString(),
                     DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
                     Gender = row["Gender"].ToString(),
@@ -224,10 +224,10 @@ namespace Project_sms.Controllers
         public async Task<IActionResult> DeleteStudent(int id)
         {
           
-            string getImageQuery = "SELECT ImagePath FROM RegisterStudent WHERE StudentID = @StudentID";
+            string getImageQuery = "SELECT ImagePath FROM RegisterStudent WHERE EnrollmentNumber = @EnrollmentNumber";
             var getImageParams = new Dictionary<string, object>
     {
-        { "@StudentID", id }
+        { "@EnrollmentNumber", id }
     };
 
             var student = await _registerStudentDBH.ExecuteQueryAsync(getImageQuery, getImageParams);
@@ -238,7 +238,7 @@ namespace Project_sms.Controllers
             }
 
             var imagePath = student.Rows[0]["ImagePath"].ToString();
-            string deleteQuery = "DELETE FROM RegisterStudent WHERE StudentID = @StudentID";
+            string deleteQuery = "DELETE FROM RegisterStudent WHERE EnrollmentNumber = @EnrollmentNumber";
             await _registerStudentDBH.ExecuteNonQueryAsync(deleteQuery, getImageParams);
             if (!string.IsNullOrEmpty(imagePath))
             {
@@ -261,10 +261,10 @@ namespace Project_sms.Controllers
         public async Task<IActionResult> EditStudent(int id, [FromForm] RegisterStudent registerStudent)
         {
             
-            string getStudentQuery = "SELECT ImagePath FROM RegisterStudent WHERE StudentID = @StudentID";
+            string getStudentQuery = "SELECT ImagePath FROM RegisterStudent WHERE EnrollmentNumber = @EnrollmentNumber";
             var getStudentParams = new Dictionary<string, object>
     {
-        { "@StudentID", id }
+        { "@EnrollmentNumber", id }
     };
 
             var student = await _registerStudentDBH.ExecuteQueryAsync(getStudentQuery, getStudentParams);
@@ -310,11 +310,11 @@ namespace Project_sms.Controllers
                                  "FathersName = @FathersName, MothersName = @MothersName, FatherOccupation = @FatherOccupation, MotherOccupation = @MotherOccupation, " +
                                  "FamilyIncome = @FamilyIncome, Mobile = @Mobile, Email = @Email, State = @State, District = @District, Pincode = @Pincode, " +
                                  "Address = @Address, ImagePath = @ImagePath, Class = @Class, SectionId = @SectionId " +
-                                 "WHERE StudentID = @StudentID";
+                                 "WHERE EnrollmentNumber = @EnrollmentNumber";
 
             var updateParams = new Dictionary<string, object>
     {
-        { "@StudentID", id },
+        { "@EnrollmentNumber", id },
         { "@StudentName", registerStudent.StudentName },
         { "@DateOfBirth", registerStudent.DateOfBirth },
         { "@Gender", registerStudent.Gender },
