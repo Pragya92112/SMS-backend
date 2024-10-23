@@ -31,16 +31,16 @@ namespace Project_sms.Controllers
         }
 
         [HttpDelete("{QuizID}")]
-        public IActionResult DeleteCourseTopics(int SubjectId)
+        public IActionResult DeleteCourseTopics(int QuizID)
         {
-            _quizSDBh.DeleteQuizSById(SubjectId);
+            _quizSDBh.DeleteQuizSById(QuizID);
             return Ok(new { Message = "QuizS row deleted successfully" });
         }
 
         [HttpGet("row/{QuizID}")]
-        public IActionResult GetQuizSRow(int SubjectId)
+        public IActionResult GetQuizSRow(int QuizID)
         {
-            var timetableRow = _quizSDBh.GetQuizSRowById(SubjectId);
+            var timetableRow = _quizSDBh.GetQuizSRowById(QuizID);
             if (timetableRow == null)
             {
                 return NotFound(new { Message = "QuizS row not found" });
@@ -50,9 +50,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("{QuizID}")]
-        public IActionResult UpdateQuizS(int SubjectId, [FromBody] CreateQuizS quiz)
+        public IActionResult UpdateQuizS(int QuizID, [FromBody] CreateQuizS quiz)
         {
-            if (quiz.SubjectId != SubjectId)
+            if (quiz.QuizID != QuizID)
             {
                 return BadRequest(new { Message = "QuizS ID mismatch" });
             }

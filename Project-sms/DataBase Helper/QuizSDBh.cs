@@ -53,12 +53,12 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        public void DeleteQuizSById(int SubjectId)
+        public void DeleteQuizSById(int QuizID)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM QuizS WHERE SubjectId = @SubjectId", conn);
-                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                SqlCommand cmd = new SqlCommand("DELETE FROM QuizS WHERE QuizID = @QuizID", conn);
+                cmd.Parameters.AddWithValue("@QuizID", QuizID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -66,14 +66,14 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public CreateQuizS GetQuizSRowById(int SubjectId)
+        public CreateQuizS GetQuizSRowById(int QuizID)
         {
             CreateQuizS quizS = null;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT QuizID,QuizTitle,QuizDescription,SubjectId FROM QuizS WHERE SubjectId = @SubjectId", conn);
-                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
+                SqlCommand cmd = new SqlCommand("SELECT QuizID,QuizTitle,QuizDescription,SubjectId FROM QuizS WHERE QuizID = @QuizID", conn);
+                cmd.Parameters.AddWithValue("@QuizID", QuizID);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -84,7 +84,6 @@ namespace Project_sms.DataBase_Helper
                         QuizID = (int)reader["QuizID"],
                         QuizTitle = reader["QuizTitle"].ToString(),
                         QuizDescription = reader["QuizDescription"].ToString(),
-                        SubjectId = (int)reader["SubjectId"]
                     };
                 }
             }
