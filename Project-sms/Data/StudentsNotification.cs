@@ -1,6 +1,6 @@
 ﻿namespace Project_sms.Data
 {
-    public class CreateTeacherNotification
+    public class StudentsNotification
     {
         public int NotificationID { get; set; }
 
