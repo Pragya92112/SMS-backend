@@ -44,7 +44,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO StudentNotification (NotificationTopic, NotificationText) VALUES (@NotificationText, @NotificationText)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO StudentNotification (NotificationTopic, NotificationText) VALUES (@NotificationTopic, @NotificationText)", conn);
                 cmd.Parameters.AddWithValue("@NotificationTopic", students.NotificationTopic);
                 cmd.Parameters.AddWithValue("@NotificationText", students.NotificationText);
                 conn.Open();
