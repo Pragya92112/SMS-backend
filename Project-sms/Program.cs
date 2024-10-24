@@ -169,20 +169,25 @@ builder.Services.AddSingleton<CourseTopicsDBH>(provider =>
 });
 
 
-// StudentNotification Builder
-builder.Services.AddSingleton<StudentNotificationDBH>(provider =>
+
+
+
+// TeachersNotification Builder
+builder.Services.AddSingleton<TeachersNotificationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new StudentNotificationDBH(connectionString);
+    return new TeachersNotificationDBH(connectionString);
 });
 
 
 
-// TeacherNotification Builder
-builder.Services.AddSingleton<TeacherNotificationDBH>(provider =>
+
+// studentsNotification Builder
+
+builder.Services.AddSingleton<StudentsNotificationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new TeacherNotificationDBH(connectionString);
+    return new StudentsNotificationDBH(connectionString);
 });
 
 
