@@ -141,6 +141,12 @@ builder.Services.AddSingleton<TimeTableDBH>(provider =>
     return new TimeTableDBH(connectionString);
 });
 
+builder.Services.AddSingleton<StudentTimeTableDetailsDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new StudentTimeTableDetailsDBH(connectionString);
+});
+
 
 // Question Builder
 

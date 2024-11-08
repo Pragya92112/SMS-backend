@@ -298,5 +298,77 @@ namespace Project_sms.Controllers
 
 
 
+
+
+
+        [HttpGet("GetTeacherByIDStateName{ids}")]
+        public async Task<IActionResult> GetTeacherByIdstate(int ids)
+        {
+            string query = @"
+        SELECT 
+            at.EnrollmentNumber, 
+            at.Name, 
+            at.DOB, 
+            at.Gender, 
+            at.Email, 
+            at.Contact, 
+            s.StateName AS State, 
+            d.DistrictName AS District, 
+            at.Pincode, 
+            at.StreetAddress AS Address, 
+            at.ImagePath,  
+            at.TeachSubject, 
+            at.ExperienceOfTeaching, 
+            at.Qualification, 
+            at.AdditionalText, 
+            at.Password, 
+            at.CreatedDate
+        FROM 
+            AddTeachers at
+        LEFT JOIN 
+            States s ON at.State = s.StateId
+        LEFT JOIN 
+            Districts d ON at.District = d.DistrictId
+        WHERE 
+            at.EnrollmentNumber = @EnrollmentNumber";
+
+            var parameters = new Dictionary<string, object>
+    {
+        { "@EnrollmentNumber", ids }
+    };
+
+            var teacher = await _teacherDBH.ExecuteQueryAsync(query, parameters);
+
+            if (teacher == null || teacher.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "Teacher not found" });
+            }
+
+            var result = teacher.Rows[0];
+
+            return Ok(new
+            {
+                EnrollmentNumber = Convert.ToInt32(result["EnrollmentNumber"].ToString()),
+                Name = result["Name"].ToString(),
+                ImagePath = result["ImagePath"].ToString(),
+                Gender = result["Gender"].ToString(),
+                DOB = Convert.ToDateTime(result["DOB"]),
+                Email = result["Email"].ToString(),
+                Contact = result["Contact"].ToString(),
+                State = result["State"].ToString(),
+                District = result["District"].ToString(),
+                Pincode = result["Pincode"].ToString(),
+                StreetAddress = result["Address"].ToString(),
+                Qualification = result["Qualification"].ToString(),
+                TeachClasses = result["TeachClasses"].ToString(),
+                TeachSubject = result["TeachSubject"].ToString(),
+                ExperienceOfTeaching = result["ExperienceOfTeaching"].ToString(),
+                AdditionalText = result["AdditionalText"].ToString(),
+                Password = result["Password"].ToString(),
+                CreatedDate = result["CreatedDate"].ToString(),
+            });
+        }
+
+
     }
 }
