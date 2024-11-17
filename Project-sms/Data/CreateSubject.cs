@@ -8,6 +8,6 @@
 
         public string SubjectCode { get; set; }
 
-        public int SectionId { get; set; }
+        public int ClassId { get; set; }
     }
 }

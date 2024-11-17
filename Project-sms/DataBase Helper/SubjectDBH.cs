@@ -14,14 +14,14 @@ namespace Project_sms.DataBase_Helper
         }
 
         // Method to get all Classes
-        public List<CreateSubject> GetSubjectByID(int SectionId)
+        public List<CreateSubject> GetSubjectByID(int ClassId)
         {
             var subject = new List<CreateSubject>();
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, SectionId FROM Subjects WHERE SectionId = @SectionId", conn);
-                cmd.Parameters.AddWithValue("@SectionId", SectionId);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, ClassId FROM Subjects WHERE ClassId = @ClassId", conn);
+                cmd.Parameters.AddWithValue("@ClassId", ClassId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
@@ -32,7 +32,7 @@ namespace Project_sms.DataBase_Helper
                         SubjectId = (int)reader["SubjectId"],
                         SubjectName = reader["SubjectName"].ToString(),
                         SubjectCode = reader["SubjectCode"].ToString(),
-                        SectionId = (int)reader["SectionId"]
+                        ClassId = (int)reader["ClassId"]
                     });
                 }
             }
@@ -45,10 +45,10 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO Subjects (SubjectName, SubjectCode,SectionId) VALUES (@SubjectName, @SubjectCode,@SectionId)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO Subjects (SubjectName, SubjectCode,ClassId) VALUES (@SubjectName, @SubjectCode,@ClassId)", conn);
                 cmd.Parameters.AddWithValue("@SubjectName", subject.SubjectName);
                 cmd.Parameters.AddWithValue("@SubjectCode", subject.SubjectCode);
-                cmd.Parameters.AddWithValue("@SectionId", subject.SectionId);
+                cmd.Parameters.AddWithValue("@ClassId", subject.ClassId);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
@@ -75,7 +75,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,SectionId FROM Subjects WHERE SubjectId = @SubjectId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,ClassId FROM Subjects WHERE SubjectId = @SubjectId", conn);
                 cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -87,7 +87,7 @@ namespace Project_sms.DataBase_Helper
                         SubjectId = (int)reader["SubjectId"],
                         SubjectName = reader["SubjectName"].ToString(),
                         SubjectCode = reader["SubjectCode"].ToString(),
-                        SectionId = (int)reader["SectionId"]
+                        ClassId = (int)reader["ClassId"]
                     };
                 }
             }

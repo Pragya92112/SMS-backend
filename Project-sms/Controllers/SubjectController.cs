@@ -16,10 +16,10 @@ namespace Project_sms.Controllers
             _subjectDBH = subjectDBH;
         }
 
-        [HttpGet("{SectionId}")]
-        public IActionResult GetSubjects(int SectionId)
+        [HttpGet("{ClassID}")]
+        public IActionResult GetSubjects(int ClassID)
         {
-            var subject = _subjectDBH.GetSubjectByID(SectionId);
+            var subject = _subjectDBH.GetSubjectByID(ClassID);
             return Ok(subject);
         }
 
@@ -40,12 +40,12 @@ namespace Project_sms.Controllers
         [HttpGet("row/{SubjectId}")]
         public IActionResult GetSubjectRow(int SubjectId)
         {
-            var timetableRow = _subjectDBH.GetSubjectRowById(SubjectId);
-            if (timetableRow == null)
+            var subjectRow = _subjectDBH.GetSubjectRowById(SubjectId);
+            if (subjectRow == null)
             {
                 return NotFound(new { Message = "Subject row not found" });
             }
-            return Ok(timetableRow);
+            return Ok(subjectRow);
         }
 
 
