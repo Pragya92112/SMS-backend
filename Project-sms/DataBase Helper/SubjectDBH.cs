@@ -20,7 +20,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode, ClassId FROM Subjects WHERE ClassId = @ClassId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId, SubjectName, SubjectCode,SubjectType, ClassId FROM Subjects WHERE ClassId = @ClassId", conn);
                 cmd.Parameters.AddWithValue("@ClassId", ClassId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -32,6 +32,7 @@ namespace Project_sms.DataBase_Helper
                         SubjectId = (int)reader["SubjectId"],
                         SubjectName = reader["SubjectName"].ToString(),
                         SubjectCode = reader["SubjectCode"].ToString(),
+                        SubjectType = reader["SubjectType"].ToString(),
                         ClassId = (int)reader["ClassId"]
                     });
                 }
@@ -45,9 +46,10 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO Subjects (SubjectName, SubjectCode,ClassId) VALUES (@SubjectName, @SubjectCode,@ClassId)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO Subjects (SubjectName, SubjectCode,SubjectType,ClassId) VALUES (@SubjectName, @SubjectCode,@SubjectType,@ClassId)", conn);
                 cmd.Parameters.AddWithValue("@SubjectName", subject.SubjectName);
                 cmd.Parameters.AddWithValue("@SubjectCode", subject.SubjectCode);
+                cmd.Parameters.AddWithValue("@SubjectType", subject.SubjectType);
                 cmd.Parameters.AddWithValue("@ClassId", subject.ClassId);
                 conn.Open();
                 cmd.ExecuteNonQuery();
@@ -75,7 +77,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,ClassId FROM Subjects WHERE SubjectId = @SubjectId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,SubjectType,ClassId FROM Subjects WHERE SubjectId = @SubjectId", conn);
                 cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -101,10 +103,11 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("UPDATE Subjects SET SubjectName = @SubjectName,SubjectCode = @SubjectCode WHERE SubjectId = @SubjectId", conn);
+                SqlCommand cmd = new SqlCommand("UPDATE Subjects SET SubjectName = @SubjectName,SubjectCode = @SubjectCode,SubjectType=@SubjectType WHERE SubjectId = @SubjectId", conn);
                 cmd.Parameters.AddWithValue("@SubjectId", subject.SubjectId);
                 cmd.Parameters.AddWithValue("@SubjectName", subject.SubjectName);
                 cmd.Parameters.AddWithValue("@SubjectCode", subject.SubjectCode);
+                cmd.Parameters.AddWithValue("@SubjectType", subject.SubjectType);
 
                 conn.Open();
                 cmd.ExecuteNonQuery();

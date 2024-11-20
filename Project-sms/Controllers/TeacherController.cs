@@ -298,76 +298,76 @@ namespace Project_sms.Controllers
 
 
 
-
-
-
-        [HttpGet("GetTeacherByIDStateName{ids}")]
-        public async Task<IActionResult> GetTeacherByIdstate(int ids)
+        [HttpGet("GetTeachersByIdAllDetails/{enrollmentNumber}")]
+        public async Task<IActionResult> GetTeachersById(string enrollmentNumber)
         {
             string query = @"
-        SELECT 
-            at.EnrollmentNumber, 
-            at.Name, 
-            at.DOB, 
-            at.Gender, 
-            at.Email, 
-            at.Contact, 
-            s.StateName AS State, 
-            d.DistrictName AS District, 
-            at.Pincode, 
-            at.StreetAddress AS Address, 
-            at.ImagePath,  
-            at.TeachSubject, 
-            at.ExperienceOfTeaching, 
-            at.Qualification, 
-            at.AdditionalText, 
-            at.Password, 
-            at.CreatedDate
-        FROM 
-            AddTeachers at
-        LEFT JOIN 
-            States s ON at.State = s.StateId
-        LEFT JOIN 
-            Districts d ON at.District = d.DistrictId
-        WHERE 
-            at.EnrollmentNumber = @EnrollmentNumber";
+    SELECT 
+        at.EnrollmentNumber, 
+        at.Name, 
+        at.DOB, 
+        at.Gender, 
+        at.Email, 
+        at.Contact, 
+        s.StateName AS State, 
+        d.DistrictName AS District, 
+        at.Pincode, 
+        at.StreetAddress AS Address, 
+        at.ImagePath,  
+        at.TeachSubject, 
+        at.ExperienceOfTeaching, 
+        at.Qualification, 
+        at.AdditionalText, 
+        at.Password, 
+        at.CreatedDate
+    FROM 
+        AddTeachers at
+    LEFT JOIN 
+        States s ON at.State = s.StateId
+    LEFT JOIN 
+        Districts d ON at.District = d.DistrictId
+    WHERE 
+        at.EnrollmentNumber = @EnrollmentNumber";
 
             var parameters = new Dictionary<string, object>
     {
-        { "@EnrollmentNumber", ids }
+        { "@EnrollmentNumber", enrollmentNumber }
     };
 
-            var teacher = await _teacherDBH.ExecuteQueryAsync(query, parameters);
+            var teachers = await _teacherDBH.ExecuteQueryAsync(query, parameters);
 
-            if (teacher == null || teacher.Rows.Count == 0)
+            if (teachers == null || teachers.Rows.Count == 0)
             {
-                return NotFound(new { Message = "Teacher not found" });
+                return NotFound(new { Message = "No teacher found with this Enrollment Number" });
             }
 
-            var result = teacher.Rows[0];
-
-            return Ok(new
+            var result = teachers.AsEnumerable().Select(row => new
             {
-                EnrollmentNumber = Convert.ToInt32(result["EnrollmentNumber"].ToString()),
-                Name = result["Name"].ToString(),
-                ImagePath = result["ImagePath"].ToString(),
-                Gender = result["Gender"].ToString(),
-                DOB = Convert.ToDateTime(result["DOB"]),
-                Email = result["Email"].ToString(),
-                Contact = result["Contact"].ToString(),
-                State = result["State"].ToString(),
-                District = result["District"].ToString(),
-                Pincode = result["Pincode"].ToString(),
-                StreetAddress = result["Address"].ToString(),
-                Qualification = result["Qualification"].ToString(),
-                TeachClasses = result["TeachClasses"].ToString(),
-                TeachSubject = result["TeachSubject"].ToString(),
-                ExperienceOfTeaching = result["ExperienceOfTeaching"].ToString(),
-                AdditionalText = result["AdditionalText"].ToString(),
-                Password = result["Password"].ToString(),
-                CreatedDate = result["CreatedDate"].ToString(),
+                EnrollmentNumber = row["EnrollmentNumber"].ToString(),
+                Name = row["Name"].ToString(),
+                DOB = Convert.ToDateTime(row["DOB"]),
+                Gender = row["Gender"].ToString(),
+                Email = row["Email"].ToString(),
+                Contact = row["Contact"].ToString(),
+                State = row["State"].ToString(),
+                District = row["District"].ToString(),
+                Pincode = row["Pincode"].ToString(),
+                Address = row["Address"].ToString(),
+                ImagePath = row["ImagePath"].ToString(),
+                TeachSubject = row["TeachSubject"].ToString(),
+                ExperienceOfTeaching = row["ExperienceOfTeaching"].ToString(),
+                Qualification = row["Qualification"].ToString(),
+                AdditionalText = row["AdditionalText"].ToString(),
+                Password = row["Password"].ToString(),
+                CreatedDate = Convert.ToDateTime(row["CreatedDate"])
             });
+
+            return Ok(result.FirstOrDefault());
         }
+
+
+
+
 
 
     }

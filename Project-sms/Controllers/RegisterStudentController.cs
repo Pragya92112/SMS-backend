@@ -342,5 +342,89 @@ namespace Project_sms.Controllers
 
 
 
+        [HttpGet("GetStudentByIdAllDetails/{enrollmentNumber}")]
+        public async Task<IActionResult> GetStudentByIdAllDetails(int enrollmentNumber)
+        {
+            string query = @"
+    SELECT 
+        rs.EnrollmentNumber, 
+        rs.StudentName, 
+        rs.DateOfBirth, 
+        rs.Gender, 
+        rs.BloodGroup, 
+        rs.FathersName, 
+        rs.MothersName, 
+        rs.FatherOccupation, 
+        rs.MotherOccupation, 
+        rs.FamilyIncome, 
+        rs.Mobile, 
+        rs.Email, 
+        s.StateName AS State, 
+        d.DistrictName AS District, 
+        rs.Pincode, 
+        rs.Address, 
+        rs.ImagePath, 
+        c.ClassName AS Class, 
+        sec.SectionName AS Section, 
+        rs.Password, 
+        rs.EnrollmentDate,
+        rs.SectionId
+    FROM 
+        RegisterStudent rs
+    INNER JOIN 
+        States s ON rs.State = s.StateId
+    INNER JOIN 
+        Districts d ON rs.District = d.DistrictId
+    INNER JOIN 
+        Classes c ON rs.Class = c.ClassId
+    INNER JOIN 
+        Sections sec ON rs.SectionId = sec.SectionId
+    WHERE 
+        rs.EnrollmentNumber = @EnrollmentNumber";
+
+            var parameters = new Dictionary<string, object>
+    {
+        { "@EnrollmentNumber", enrollmentNumber }
+    };
+
+            var student = await _registerStudentDBH.ExecuteQueryAsync(query, parameters);
+
+            if (student == null || student.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "No student found with this Enrollment Number" });
+            }
+
+            var row = student.Rows[0];
+            var result = new
+            {
+                EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"]),
+                StudentName = row["StudentName"].ToString(),
+                DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
+                Gender = row["Gender"].ToString(),
+                BloodGroup = row["BloodGroup"].ToString(),
+                FathersName = row["FathersName"].ToString(),
+                MothersName = row["MothersName"].ToString(),
+                FatherOccupation = row["FatherOccupation"].ToString(),
+                MotherOccupation = row["MotherOccupation"].ToString(),
+                FamilyIncome = Convert.ToDecimal(row["FamilyIncome"]),
+                Mobile = row["Mobile"].ToString(),
+                Email = row["Email"].ToString(),
+                State = row["State"].ToString(),
+                District = row["District"].ToString(),
+                Pincode = row["Pincode"].ToString(),
+                Address = row["Address"].ToString(),
+                ImagePath = row["ImagePath"].ToString(),
+                Class = row["Class"].ToString(),
+                Section = row["Section"].ToString(),
+                Password = row["Password"].ToString(),
+                EnrollmentDate = Convert.ToDateTime(row["EnrollmentDate"]),
+                SectionId = Convert.ToInt32(row["SectionId"])
+            };
+
+            return Ok(result);
+        }
+
+
+
     }
 }

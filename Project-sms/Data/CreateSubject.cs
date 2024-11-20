@@ -7,6 +7,7 @@
         public string SubjectName { get; set; }
 
         public string SubjectCode { get; set; }
+        public string SubjectType { get; set; }
 
         public int ClassId { get; set; }
     }
