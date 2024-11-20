@@ -43,7 +43,9 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
+                
                 SqlCommand cmd = new SqlCommand("INSERT INTO CourseTopics (TopicName, SubjectId) VALUES (@TopicName, @SubjectId)", conn);
+                   
                 cmd.Parameters.AddWithValue("@TopicName", courseTopics.TopicName);
                 cmd.Parameters.AddWithValue("@SubjectId", courseTopics.SubjectId);
                 conn.Open();
