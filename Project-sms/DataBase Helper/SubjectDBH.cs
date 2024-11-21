@@ -1,4 +1,5 @@
 ﻿using Project_sms.Data;
+using System.Data;
 using System.Data.SqlClient;
 using static System.Collections.Specialized.BitVector32;
 
@@ -77,24 +78,35 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT SubjectId,SubjectName,SubjectCode,SubjectType,ClassId FROM Subjects WHERE SubjectId = @SubjectId", conn);
-                cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
-                conn.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
+                string query = "SELECT SubjectId, SubjectName, SubjectCode, SubjectType, ClassId " +
+                               "FROM Subjects WHERE SubjectId = @SubjectId";
 
-                if (reader.Read())
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    subject = new CreateSubject
+                    cmd.Parameters.Add("@SubjectId", SqlDbType.Int).Value = SubjectId;
+
+                    conn.Open(); 
+
+                    using (SqlDataReader reader = cmd.ExecuteReader())
                     {
-                        SubjectId = (int)reader["SubjectId"],
-                        SubjectName = reader["SubjectName"].ToString(),
-                        SubjectCode = reader["SubjectCode"].ToString(),
-                        ClassId = (int)reader["ClassId"]
-                    };
+                        if (reader.Read())
+                        {
+                            subject = new CreateSubject
+                            {
+                                SubjectId = reader.GetInt32(reader.GetOrdinal("SubjectId")),
+                                SubjectName = reader["SubjectName"].ToString(),
+                                SubjectCode = reader["SubjectCode"].ToString(),
+                                SubjectType = reader["SubjectType"].ToString(), // Add this if you use SubjectType.
+                                ClassId = reader.GetInt32(reader.GetOrdinal("ClassId"))
+                            };
+                        }
+                    }
                 }
             }
+
             return subject;
         }
+
 
 
 
