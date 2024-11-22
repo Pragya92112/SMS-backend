@@ -19,7 +19,7 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpPost("RegisterAdmin")]
+        [HttpPost("/RegisterAdmin")]
         public async Task<IActionResult> RegisterTeacher([FromForm] CreateAdmin admin)
         {
             if (admin.ImagePath == null || admin.ImagePath.Length == 0)
