@@ -17,7 +17,7 @@ namespace Project_sms.Controllers
             _sectionDBH = sectionDBH;
         }
 
-        [HttpGet("{ClassId}")]
+        [HttpGet("GetByClassId/{ClassId}")]
         public IActionResult GetSections(int ClassId)
         {
             var section = _sectionDBH.GetSectionByID(ClassId);

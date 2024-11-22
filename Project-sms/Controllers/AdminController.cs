@@ -67,7 +67,7 @@ namespace Project_sms.Controllers
         }
 
         [HttpGet("GetAdminByID{id}")]
-        public async Task<IActionResult> GetAdminById(int id)
+        public async Task<IActionResult>GetAdminById(int id)
         {
 
             string query = "SELECT EnrollmentNumber, Name, ImagePath, Gender, DOB," +
