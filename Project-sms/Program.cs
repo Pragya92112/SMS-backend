@@ -225,6 +225,12 @@ builder.Services.AddSingleton<FeeStructureDetailsDBH>(provider =>
 });
 
 
+// CreateAdmin Builder
+builder.Services.AddSingleton<CreateAdminDBH>();
+
+
+
+
 
 
 
