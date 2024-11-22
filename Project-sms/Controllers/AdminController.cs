@@ -66,7 +66,7 @@ namespace Project_sms.Controllers
             return Ok(new { Message = "Admin registered successfully", ImagePath = uniqueFileName });
         }
 
-        [HttpGet("GetAdminByID{id}")]
+        [HttpGet("GetAdminByID/{id}")]
         public async Task<IActionResult>GetAdminById(int id)
         {
 
@@ -223,7 +223,7 @@ namespace Project_sms.Controllers
 
 
 
-        [HttpGet("GetAdmin")]
+        [HttpGet("GetAdmin/")]
         public async Task<IActionResult> GetTeachers()
         {
             string query = "SELECT EnrollmentNumber, Name, ImagePath, Gender, DOB, " +
