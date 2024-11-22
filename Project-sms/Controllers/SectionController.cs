@@ -6,7 +6,7 @@ using static System.Collections.Specialized.BitVector32;
 
 namespace Project_sms.Controllers
 {
-    
+
     [ApiController]
     public class SectionController : ControllerBase
     {
@@ -17,7 +17,7 @@ namespace Project_sms.Controllers
             _sectionDBH = sectionDBH;
         }
 
-        [HttpGet("GetByClassId/{ClassId}")]
+        [HttpGet("{ClassId}")]
         public IActionResult GetSections(int ClassId)
         {
             var section = _sectionDBH.GetSectionByID(ClassId);
@@ -63,4 +63,3 @@ namespace Project_sms.Controllers
         }
     }
 }
-
