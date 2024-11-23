@@ -283,6 +283,7 @@ namespace Project_sms.Controllers
         s.StateName AS State, 
         d.DistrictName AS District, 
         at.Pincode,  
+        at.ImagePath,
         at.Password, 
         at.CreatedDate
     FROM 
