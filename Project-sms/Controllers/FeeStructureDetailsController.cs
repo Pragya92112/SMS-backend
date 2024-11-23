@@ -40,7 +40,7 @@ namespace Project_sms.Controllers
 
 
         [HttpGet("GetFeeStructuredetailsByID/{FeeStructureDetailID}")]
-        public IActionResult GetQuizSubjectRow(int FeeStructureDetailID)
+        public IActionResult GetFeeStructuredetailsRow (int FeeStructureDetailID)
         {
             var fees = _feeStructureDetailsDBH.GetFeeStructureDetailsRowById(FeeStructureDetailID);
             if (fees == null)
