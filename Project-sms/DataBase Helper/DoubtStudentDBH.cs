@@ -19,7 +19,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,EnrollmentNumber FROM StudentDoubts WHERE EnrollmentNumber = @EnrollmentNumber", conn);
+                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,CreatedAt,EnrollmentNumber FROM StudentDoubts WHERE EnrollmentNumber = @EnrollmentNumber", conn);
                 cmd.Parameters.AddWithValue("@EnrollmentNumber", EnrollmentNumber);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -30,6 +30,7 @@ namespace Project_sms.DataBase_Helper
                     {
                         DoubtId = (int)reader["DoubtId"],
                         DoubtText = reader["DoubtText"].ToString(),
+                        CreatedAt = reader["CreatedAt"].ToString(),
                         EnrollmentNumber = (int)reader["EnrollmentNumber"]
                     });
                 }
@@ -72,7 +73,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,EnrollmentNumber FROM StudentDoubts WHERE DoubtId = @DoubtId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,CreatedAt,EnrollmentNumber FROM StudentDoubts WHERE DoubtId = @DoubtId", conn);
                 cmd.Parameters.AddWithValue("@DoubtId", DoubtId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -83,6 +84,7 @@ namespace Project_sms.DataBase_Helper
                     {
                         DoubtId = (int)reader["DoubtId"],
                         DoubtText = reader["DoubtText"].ToString(),
+                        CreatedAt = reader["CreatedAt"].ToString(),
                         EnrollmentNumber = (int)reader["EnrollmentNumber"]
                     };
                 }
