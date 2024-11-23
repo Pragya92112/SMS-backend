@@ -9,123 +9,57 @@ namespace Project_sms.Controllers
     [ApiController]
     public class DoubtStudentController : ControllerBase
     {
-        private readonly DoubtStudentDBH _doubtStudent;
+        private readonly DoubtStudentDBH _doubtStudentDBH;
 
-        public DoubtStudentController(DoubtStudentDBH doubtStudent)
+        public DoubtStudentController(DoubtStudentDBH doubtStudentDBH)
         {
-            _doubtStudent = doubtStudent;
+            _doubtStudentDBH = doubtStudentDBH;
         }
 
-        [HttpGet("GetDoubtStudents")]
-        public async Task<IActionResult> GetEmployees()
+        [HttpGet("GetByEnrollmentNumber/{EnrollmentNumber}")]
+        public IActionResult GetStudentDoubts(int EnrollmentNumber)
         {
-            string query = "SELECT * FROM Doubts";
-            var Doubts = await _doubtStudent.GetDataAsync(query);
-            return Ok(Doubts);
+            var doubts = _doubtStudentDBH.GetDoubtStudentByID(EnrollmentNumber);
+            return Ok(doubts);
         }
 
-
-        [HttpPost("CreateDoubtStudents")]
-        public async Task<IActionResult> AddDoubtStudents([FromBody] DoubtStudent student)
+        [HttpPost("Add StudentDoubts")]
+        public IActionResult AddStudentDoubts  ([FromBody] DoubtStudent student)
         {
-            if (student == null)
-            {
-                return BadRequest("DoubtStudents data is null.");
-            }
-
-            string query = "INSERT INTO Doubts (DoubtText) " +
-                           "VALUES (@DoubtText)";
-
-            var parameters = new Dictionary<string, object>
-        {
-            { "@DoubtText", student.DoubtText },
-        };
-
-            bool success = await _doubtStudent.ExecuteNonQueryAsync(query, parameters);
-
-            if (success)
-            {
-                return Ok("StudentDoubt added successfully.");
-            }
-            else
-            {
-                return StatusCode(500, "An error occurred while adding the StudentDoubt.");
-            }
+            _doubtStudentDBH.AddStudentDoubts(student);
+            return Ok(new { Message = "StudentDoubts added successfully" });
         }
 
 
-        [HttpDelete("DeleteDoubtStudents/{id}")]
-        public async Task<IActionResult> DeleteDoubtStudent(int id)
+        [HttpDelete("DeleteStudentDoubtsByID/{DoubtId}")]
+        public IActionResult DeleteStudentDoubts(int DoubtId)
         {
-            string query = "DELETE FROM Doubts WHERE DoubtId = @DoubtId";
-            var parameters = new Dictionary<string, object>
+            _doubtStudentDBH.DeleteStudentDoubtsById(DoubtId);
+            return Ok(new { Message = "StudentDoubts row deleted successfully" });
+        }
+
+        [HttpGet("GetByDoubtID/{DoubtId}")]
+        public IActionResult GetTimeTableRow(int DoubtId)
         {
-            { "@DoubtId", id }
-        };
-
-            bool success = await _doubtStudent.ExecuteNonQueryAsync(query, parameters);
-
-            if (success)
+            var doubts = _doubtStudentDBH.GetStudentDoubtsRowById(DoubtId);
+            if (doubts == null)
             {
-                return Ok("StudentDoubt deleted successfully.");
+                return NotFound(new { Message = "StudentDoubts row not found" });
             }
-            else
-            {
-                return NotFound("StudentDoubt not found.");
-            }
-
+            return Ok(doubts);
         }
 
 
-
-        [HttpGet("GetDoubtStudente/{id}")]
-        public async Task<IActionResult> GetDoubtStudentById(int id)
+        [HttpPut("UpdateByDoubtId/{DoubtId}")]
+        public IActionResult UpdateStudentDoubts(int DoubtId, [FromBody] DoubtStudent student)
         {
-            string query = "SELECT * FROM Doubts WHERE DoubtId = @DoubtId";
-            var parameters = new Dictionary<string, object>
-    {
-        { "@DoubtId", id }
-    };
-
-            var student = await _doubtStudent.GetDataByIdAsync(query, parameters);
-
-            if (student != null)
+            if (student.DoubtId != DoubtId)
             {
-                return Ok(student);
-            }
-            else
-            {
-                return NotFound("StudentDoubt not found.");
-            }
-        }
-
-
-        [HttpPut("EditDoubtStudent/{id}")]
-        public async Task<IActionResult> EditDoubtStudent(int id, [FromBody] DoubtStudent Doubt)
-        {
-            if (Doubt == null)
-            {
-                return BadRequest("StudentDoubt data is null.");
+                return BadRequest(new { Message = "StudentDoubts ID mismatch" });
             }
 
-            string query = "UPDATE Doubts SET DoubtText = @DoubtText WHERE DoubtId = @DoubtId";
-            var parameters = new Dictionary<string, object>
-    {
-        { "@DoubtText", Doubt.DoubtText },
-        { "@DoubtId", id }
-    };
-
-
-            bool success = await _doubtStudent.ExecuteNonQueryAsync(query, parameters);
-
-            if (success)
-            {
-                return Ok("Student Doubt updated successfully.");
-            }
-            else
-            {
-                return NotFound("Student Doubt not found.");
-            }
+            _doubtStudentDBH.UpdateStudentDoubts(student);
+            return Ok(new { Message = "StudentDoubts row updated successfully" });
         }
     }
 }

@@ -7,96 +7,105 @@ namespace Project_sms.DataBase_Helper
     {
         private readonly string _connectionString;
 
-        public TeacherDoubtDBH(string connectionString)
+        public TeacherDoubtDBH (string connectionString)
         {
             _connectionString = connectionString;
         }
 
-        public async Task<List<Dictionary<string, object>>> GetDataAsync(string query)
+        // Method to get all Classes
+        public List<CreateTeacherDoubt> GetDoubtTeacherByID(int EnrollmentNumber)
         {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            var doubts = new List<CreateTeacherDoubt>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                await connection.OpenAsync();
-                using (SqlCommand command = new SqlCommand(query, connection))
+                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,CreatedAt,EnrollmentNumber FROM TeacherDoubts WHERE EnrollmentNumber = @EnrollmentNumber", conn);
+                cmd.Parameters.AddWithValue("@EnrollmentNumber", EnrollmentNumber);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
                 {
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    doubts.Add(new CreateTeacherDoubt
                     {
-                        var result = new List<Dictionary<string, object>>();
-                        while (await reader.ReadAsync())
-                        {
-                            var row = new Dictionary<string, object>();
-                            for (int i = 0; i < reader.FieldCount; i++)
-                            {
-                                row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
-                            }
-                            result.Add(row);
-                        }
-                        return result;
-                    }
+                        DoubtId = (int)reader["DoubtId"],
+                        DoubtText = reader["DoubtText"].ToString(),
+                        CreatedAt = reader["CreatedAt"].ToString(),
+                        EnrollmentNumber = (int)reader["EnrollmentNumber"]
+                    });
                 }
+            }
+            return doubts;
+        }
+
+
+
+        public void AddTeacherDoubts(CreateTeacherDoubt teacherDoubt)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+
+                SqlCommand cmd = new SqlCommand("INSERT INTO TeacherDoubts (DoubtText, EnrollmentNumber) VALUES (@DoubtText, @EnrollmentNumber)", conn);
+
+                cmd.Parameters.AddWithValue("@DoubtText", teacherDoubt.DoubtText);
+                cmd.Parameters.AddWithValue("@EnrollmentNumber", teacherDoubt.EnrollmentNumber);
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void DeleteTeacherDoubtsById(int DoubtId)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("DELETE FROM TeacherDoubts WHERE DoubtId = @DoubtId", conn);
+                cmd.Parameters.AddWithValue("@DoubtId", DoubtId);
+                conn.Open();
+                cmd.ExecuteNonQuery();
             }
         }
 
 
-        public async Task<bool> ExecuteNonQueryAsync(string query, Dictionary<string, object> parameters)
-        {
-            try
-            {
-                using (SqlConnection connection = new SqlConnection(_connectionString))
-                {
-                    await connection.OpenAsync();
-                    using (SqlCommand command = new SqlCommand(query, connection))
-                    {
-                        foreach (var param in parameters)
-                        {
-                            command.Parameters.AddWithValue(param.Key, param.Value ?? DBNull.Value);
-                        }
 
-                        int affectedRows = await command.ExecuteNonQueryAsync();
-                        return affectedRows > 0;
-                    }
+        public DoubtStudent GetTeacherDoubtsRowById(int DoubtId)
+        {
+            DoubtStudent doubt = null;
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT DoubtId,DoubtText,CreatedAt,EnrollmentNumber FROM TeacherDoubts WHERE DoubtId = @DoubtId", conn);
+                cmd.Parameters.AddWithValue("@DoubtId", DoubtId);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    doubt = new DoubtStudent
+                    {
+                        DoubtId = (int)reader["DoubtId"],
+                        DoubtText = reader["DoubtText"].ToString(),
+                        CreatedAt = reader["CreatedAt"].ToString(),
+                        EnrollmentNumber = (int)reader["EnrollmentNumber"]
+                    };
                 }
             }
-            catch
-            {
-                // Log or handle the exception as necessary
-                return false;
-            }
+            return doubt;
         }
 
 
-        // Get Teacher By Id
-        public async Task<CreateTeacherDoubt> GetDataByIdAsync(string query, Dictionary<string, object> parameters)
+
+
+        public void UpdateTeacherDoubts(CreateTeacherDoubt teacherDoubt)
         {
-            using (SqlConnection connection = new SqlConnection(_connectionString))
+            using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                await connection.OpenAsync();
-                using (SqlCommand command = new SqlCommand(query, connection))
-                {
-                    if (parameters != null)
-                    {
-                        foreach (var param in parameters)
-                        {
-                            command.Parameters.AddWithValue(param.Key, param.Value ?? DBNull.Value);
-                        }
-                    }
+                SqlCommand cmd = new SqlCommand("UPDATE TeacherDoubts SET DoubtText = @DoubtText WHERE DoubtId = @DoubtId", conn);
+                cmd.Parameters.AddWithValue("@DoubtId", teacherDoubt.DoubtId);
+                cmd.Parameters.AddWithValue("@DoubtText", teacherDoubt.DoubtText);
 
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
-                    {
-                        if (await reader.ReadAsync())
-                        {
-                            var DoubtStudent = new CreateTeacherDoubt
-                            {
-                                //EnrollmentNo = reader.GetInt32(reader.GetOrdinal("EnrollmentNo")),
-                                DoubtText = reader.GetString(reader.GetOrdinal("DoubtText")),
-                            };
-
-                            return DoubtStudent;
-                        }
-                    }
-                }
+                conn.Open();
+                cmd.ExecuteNonQuery();
             }
-            return null;
         }
     }
 }
