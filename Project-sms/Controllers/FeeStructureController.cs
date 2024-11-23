@@ -51,7 +51,7 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpPut("UpdateFeeStructureDetails/{FeeStructureID}")]
+        [HttpPut("UpdateFeeStructure/{FeeStructureID}")]
         public IActionResult UpdateFeeStructure(int FeeStructureID, [FromBody] CreateFeeStructure feeStructure)
         {
             if (feeStructure.FeeStructureID != FeeStructureID)
