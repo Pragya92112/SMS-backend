@@ -95,7 +95,8 @@ namespace Project_sms.DataBase_Helper
                         FeeStructureDetailID = (int)reader["FeeStructureDetailID"],
                         FeeStructureID = (int)reader["FeeStructureID"],
                         FeeCategoryID = (int)reader["FeeCategoryID"],
-                       
+                        Amount = reader.GetDecimal(reader.GetOrdinal("Amount")),
+
                     };
                 }
             }
