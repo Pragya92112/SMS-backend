@@ -175,6 +175,14 @@ builder.Services.AddSingleton<CourseTopicDBH>(provider =>
 });
 
 
+//Admin_Dashboard
+
+builder.Services.AddSingleton<Admin_DashboardDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new Admin_DashboardDBH(connectionString);
+});
+
 
 
 

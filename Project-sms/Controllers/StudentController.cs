@@ -18,7 +18,7 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudents")]
         public async Task<IActionResult> GetEmployees()
         {
-            string query = "SELECT * FROM Students";
+            string query = "SELECT COUNT(*) AS TotalTeachers FROM AddTeachers;";
             var employees = await _databaseHelper.GetDataAsync(query);
             return Ok(employees);
         }
