@@ -168,10 +168,10 @@ builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
 
 // CourseTopics Builder
 
-builder.Services.AddSingleton<CourseTopicsDBH>(provider =>
+builder.Services.AddSingleton<CourseTopicDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new CourseTopicsDBH(connectionString);
+    return new CourseTopicDBH(connectionString);
 });
 
 

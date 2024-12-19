@@ -5,64 +5,93 @@ using Project_sms.DataBase_Helper;
 
 namespace Project_sms.Controllers
 {
-    [Route("api/[controller]")]
+
     [ApiController]
     public class CourseTopicsController : ControllerBase
     {
-        private readonly CourseTopicsDBH _courseTopicsDBH;
+        private readonly CourseTopicDBH _dbHelper;
 
-        public CourseTopicsController(CourseTopicsDBH courseTopicsDBH)
+        public CourseTopicsController(IConfiguration configuration)
         {
-            _courseTopicsDBH = courseTopicsDBH;
+            _dbHelper = new CourseTopicDBH(configuration.GetConnectionString("DefaultConnection"));
         }
 
-        [HttpGet("{SubjectId}")]
-        public IActionResult GetCourseTopics(int SubjectId)
+        [HttpPost("AddMultipleTopics")]
+        public IActionResult AddMultipleTopics([FromBody] MultipleCourseTopicsModel model)
         {
-            var subject = _courseTopicsDBH.GetCourseTopicsByID(SubjectId);
-            return Ok(subject);
-        }
-
-        [HttpPost("Add CourseTopics")]
-        public IActionResult AddCourseTopics([FromBody] CreateCourseTopics courseTopics)
-        {
-            _courseTopicsDBH.AddCourseTopics(courseTopics);
-            return Ok(new { Message = "CourseTopics added successfully" });
-        }
-
-
-        [HttpDelete("DeleteCourseTopicByID{TopicsID}")]
-        public IActionResult DeleteCourseTopics(int TopicsID)
-        {
-            _courseTopicsDBH.DeleteCourseTopicsById(TopicsID);
-            return Ok(new { Message = "CourseTopics row deleted successfully" });
-        }
-
-        [HttpGet("row/{TopicsID}")]
-        public IActionResult GetTimeTableRow(int TopicsID)
-        {
-            var timetableRow = _courseTopicsDBH.GetCourseTopicsRowById(TopicsID);
-            if (timetableRow == null)
+            if (model == null || model.Topics == null || !model.Topics.Any())
             {
-                return NotFound(new { Message = "CourseTopics row not found" });
-            }
-            return Ok(timetableRow);
-        }
-
-
-        [HttpPut("{TopicsID}")]
-        public IActionResult UpdateCourseTopics(int TopicsID, [FromBody] CreateCourseTopics courseTopics)
-        {
-            if (courseTopics.TopicsID != TopicsID)
-            {
-                return BadRequest(new { Message = "CourseTopics ID mismatch" });
+                return BadRequest("Invalid input data.");
             }
 
-            _courseTopicsDBH.UpdateCourseTopics(courseTopics);
-            return Ok(new { Message = "CourseTopics row updated successfully" });
+            foreach (var topic in model.Topics)
+            {
+                if (string.IsNullOrEmpty(topic.TopicName) || topic.SubjectId <= 0)
+                {
+                    return BadRequest("All topics must have valid TopicName and SubjectId.");
+                }
+            }
+
+            if (_dbHelper.AddMultipleTopics(model.Topics, out string errorMessage))
+            {
+                return Ok("All topics added successfully.");
+            }
+            else
+            {
+                return StatusCode(500, $"Failed to add topics: {errorMessage}");
+            }
         }
 
 
+
+        [HttpGet("GetTopicsBySubjectId/{subjectId}")]
+        public IActionResult GetTopicsBySubjectId(int subjectId)
+        {
+            if (subjectId <= 0)
+            {
+                return BadRequest("Invalid Subject ID.");
+            }
+
+            var topics = _dbHelper.GetTopicsBySubjectId(subjectId);
+            return Ok(topics);
+        }
+
+        [HttpPut("UpdateTopic")]
+        public IActionResult UpdateTopic([FromBody] CourseTopicModel topic)
+        {
+            if (topic == null || topic.Id <= 0 || string.IsNullOrEmpty(topic.TopicName) || topic.SubjectId <= 0)
+            {
+                return BadRequest("Invalid input data.");
+            }
+
+            if (_dbHelper.UpdateTopic(topic, out string errorMessage))
+            {
+                return Ok("Topic updated successfully.");
+            }
+            else
+            {
+                return StatusCode(500, $"Failed to update topic: {errorMessage}");
+            }
+        }
+
+        [HttpDelete("DeleteTopic/{id}")]
+        public IActionResult DeleteTopic(int id)
+        {
+            if (id <= 0)
+            {
+                return BadRequest("Invalid topic ID.");
+            }
+
+            if (_dbHelper.DeleteTopic(id, out string errorMessage))
+            {
+                return Ok("Topic deleted successfully.");
+            }
+            else
+            {
+                return StatusCode(500, $"Failed to delete topic: {errorMessage}");
+            }
+
+
+        }
     }
 }
-
