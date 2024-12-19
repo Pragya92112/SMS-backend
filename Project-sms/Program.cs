@@ -206,14 +206,7 @@ builder.Services.AddSingleton<FeeCategoryDBH>(provider =>
 });
 
 
-// FeeStructure Builder
 
-
-builder.Services.AddSingleton<FeeStructureDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new FeeStructureDBH(connectionString);
-});
 
 
 // FeeStructureDetails Builder
@@ -222,6 +215,15 @@ builder.Services.AddSingleton<FeeStructureDetailsDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new FeeStructureDetailsDBH(connectionString);
+});
+
+
+// FeeStructures
+
+builder.Services.AddSingleton<FeeStructuresDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new FeeStructuresDBH(connectionString);
 });
 
 
