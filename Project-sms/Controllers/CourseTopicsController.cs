@@ -91,7 +91,6 @@ namespace Project_sms.Controllers
                 return StatusCode(500, $"Failed to delete topic: {errorMessage}");
             }
 
-
         }
     }
 }
