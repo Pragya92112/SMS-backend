@@ -54,8 +54,8 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO FeeStructures (FeeStructureID,ClassId,FeeCategoryID,FeeAmount) VALUES (@FeeStructureID,@ClassId, @FeeCategoryID,@FeeAmount)", conn);
-                cmd.Parameters.AddWithValue("@FeeStructureID", feeStructures.FeeStructureID);
+                SqlCommand cmd = new SqlCommand("INSERT INTO FeeStructures (ClassId,FeeCategoryID,FeeAmount) VALUES (@ClassId, @FeeCategoryID,@FeeAmount)", conn);
+              
                 cmd.Parameters.AddWithValue("@ClassId", feeStructures.ClassId);
                 cmd.Parameters.AddWithValue("@FeeCategoryID", feeStructures.FeeCategoryID);
                 cmd.Parameters.AddWithValue("@FeeAmount", feeStructures.FeeAmount);
