@@ -126,5 +126,18 @@ namespace Project_sms.Controllers
             }
 
         }
+
+
+
+        [HttpGet("GetCourseTopics")]
+        public async Task<IActionResult> GetTeachers()
+        {
+            string query = "SELECT * FROM CourseTopics";
+            var topics = await _dbHelper.GetDataAsync(query);
+            return Ok(topics);
+        }
+
+
+
     }
 }
