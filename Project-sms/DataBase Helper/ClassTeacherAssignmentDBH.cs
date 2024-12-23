@@ -13,20 +13,31 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public void AddClassTeacherAssignment(Create_ClassTeacherAssignment _ClassTeacherAssignment)
+        public async Task<bool> ExecuteNonQueryAsync(string query, Dictionary<string, object> parameters)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO ClassTeacherAssignment (AssignmentID, ClassId,SectionId,TeacherId,AssignedDate) VALUES (@AssignmentID, @ClassId,@SectionId,@TeacherId,@AssignedDate)", conn);
-                cmd.Parameters.AddWithValue("@AssignmentID", _ClassTeacherAssignment.AssignmentID);
-                cmd.Parameters.AddWithValue("@ClassId", _ClassTeacherAssignment.ClassId);
-                cmd.Parameters.AddWithValue("@SectionId", _ClassTeacherAssignment.SectionId);
-                cmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
-                cmd.Parameters.AddWithValue("@AssignedDate", _ClassTeacherAssignment.AssignedDate);
-                conn.Open();
-                cmd.ExecuteNonQuery();
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        foreach (var param in parameters)
+                        {
+                            command.Parameters.AddWithValue(param.Key, param.Value ?? DBNull.Value);
+                        }
+
+                        int affectedRows = await command.ExecuteNonQueryAsync();
+                        return affectedRows > 0;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
             }
         }
-
     }
+
+  
 }

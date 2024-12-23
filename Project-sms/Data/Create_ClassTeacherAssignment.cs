@@ -13,8 +13,6 @@
         public int TeacherId { get; set; }
 
 
-        public required string AssignedDate { get; set; }
-
 
     }
 }
