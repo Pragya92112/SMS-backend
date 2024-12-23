@@ -239,6 +239,13 @@ builder.Services.AddSingleton<FeeStructuresDBH>(provider =>
 builder.Services.AddSingleton<CreateAdminDBH>();
 
 
+builder.Services.AddSingleton<ClassTeacherAssignmentDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new ClassTeacherAssignmentDBH(connectionString);
+});
+
+
 
 
 
