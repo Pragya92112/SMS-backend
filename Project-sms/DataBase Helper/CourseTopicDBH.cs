@@ -136,5 +136,58 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
+        public bool AddMultipleTopics(List<CreateCourseTopics> topics, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+            string query = @"INSERT INTO CourseTopics (TopicName, SubjectId) VALUES (@TopicName, @SubjectId)";
+
+            // Create a new SQL connection object using the connection string.
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                // Create a SQL command object with the query and the connection.
+                SqlCommand command = new SqlCommand(query, connection);
+                SqlTransaction transaction = null;
+
+                try
+                {
+                    // Open the SQL connection.
+                    connection.Open();
+
+                    // Start a new SQL transaction.
+                    transaction = connection.BeginTransaction();
+                    command.Transaction = transaction;
+
+                    // Loop through each topic in the list.
+                    foreach (var topic in topics)
+                    {
+                        // Clear existing parameters for each new insert.
+                        command.Parameters.Clear();
+
+                        // Add the TopicName and SubjectId as parameters to the command.
+                        command.Parameters.AddWithValue("@TopicName", topic.TopicName);
+                        command.Parameters.AddWithValue("@SubjectId", topic.SubjectId);
+
+                        // Execute the query to insert the topic into the database.
+                        command.ExecuteNonQuery();
+                    }
+
+                    // If all inserts are successful, commit the transaction.
+                    transaction.Commit();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    // If an error occurs, roll back the transaction.
+                    transaction?.Rollback();
+
+                    // Set the error message.
+                    errorMessage = ex.Message;
+                    return false;
+                }
+            }
+        }
+
+
+
     }
 }

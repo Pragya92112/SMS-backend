@@ -34,13 +34,47 @@ namespace Project_sms.Controllers
 
             if (_dbHelper.AddMultipleTopics(model.Topics, out string errorMessage))
             {
-                return Ok("All topics added successfully.");
+                return Ok(new { Message = "Subject Topic added successfully" });
             }
             else
             {
                 return StatusCode(500, $"Failed to add topics: {errorMessage}");
             }
         }
+
+
+        [HttpPost("AddMultipleTopic")]
+        public IActionResult AddMultipleTopics([FromBody] AddMultipleTopicsRequest model)
+        {
+            // Validate input
+            if (model == null || model.TopicNames == null || !model.TopicNames.Any())
+            {
+                return BadRequest("Invalid input data. Please provide a SubjectId and at least one TopicName.");
+            }
+
+            if (model.SubjectId <= 0)
+            {
+                return BadRequest("Invalid SubjectId. It must be greater than zero.");
+            }
+
+            // Map TopicNames into a list of CreateCourseTopics
+            var topicsToAdd = model.TopicNames.Select(topicName => new CreateCourseTopics
+            {
+                SubjectId = model.SubjectId,
+                TopicName = topicName
+            }).ToList();
+
+            // Pass the list to the database helper
+            if (_dbHelper.AddMultipleTopics(topicsToAdd, out string errorMessage))
+            {
+                return Ok(new { Message = "Subject topics added successfully." });
+            }
+            else
+            {
+                return StatusCode(500, $"Failed to add topics: {errorMessage}");
+            }
+        }
+
 
 
 
@@ -84,7 +118,7 @@ namespace Project_sms.Controllers
 
             if (_dbHelper.DeleteTopic(id, out string errorMessage))
             {
-                return Ok("Topic deleted successfully.");
+                return Ok(new { Message = "Subj Topic deleted successfully" });
             }
             else
             {

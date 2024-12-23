@@ -123,7 +123,7 @@ namespace Project_sms.Controllers
                 Pincode = result["Pincode"].ToString(),
                 Address = result["Address"].ToString(),
                 ImagePath = result["ImagePath"].ToString(),
-                Class = result["Class"].ToString(),
+                Class = Convert.ToInt32(result["Class"].ToString()),
                 SectionId = Convert.ToInt32(result["SectionId"].ToString()),
                 Password = result["Password"].ToString(),
                 EnrollmentDate = result["EnrollmentDate"].ToString()
