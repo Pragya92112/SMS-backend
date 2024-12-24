@@ -229,5 +229,30 @@ namespace Project_sms.DataBase_Helper
 
 
 
+
+        public List<CreateCourseTopics> GetCourseTopicsByID(int TopicsID)
+        {
+            var topics = new List<CreateCourseTopics>();
+
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("SELECT Id ,TopicName,SubjectId FROM CourseTopics WHERE Id  = @Id ", conn);
+                cmd.Parameters.AddWithValue("@Id ", TopicsID);
+                conn.Open();
+                SqlDataReader reader = cmd.ExecuteReader();
+
+                while (reader.Read())
+                {
+                    topics.Add(new CreateCourseTopics
+                    {
+                        TopicsID = reader.GetInt32(0),
+                        TopicName = reader["TopicName"].ToString(),
+                        SubjectId = (int)reader["SubjectId"]
+                    });
+                }
+            }
+            return topics;
+        }
+
     }
 }

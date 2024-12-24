@@ -137,6 +137,16 @@ namespace Project_sms.Controllers
             return Ok(topics);
         }
 
+        [HttpGet("GetByCourseTopicsID/{TopicsID}")]
+        public IActionResult GetCourseTopicsByID(int TopicsID)
+        {
+            var topics = _dbHelper.GetCourseTopicsByID(TopicsID);
+            if (topics == null)
+            {
+                return NotFound(new { Message = "CourseTopicsID row not found" });
+            }
+            return Ok(topics);
+        }
 
 
     }
