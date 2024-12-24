@@ -149,5 +149,19 @@ namespace Project_sms.Controllers
         }
 
 
+
+        [HttpPut("UpdateByCourseTopicsId/{CourseTopicsId}")]
+        public IActionResult UpdateCourseTopicsByID(int TopicsID, [FromBody] CreateCourseTopics courseTopics)
+        {
+            if (courseTopics.TopicsID != TopicsID)
+            {
+                return BadRequest(new { Message = "CourseTopics ID mismatch" });
+            }
+
+            _dbHelper.UpdateCourseTopicsByID(courseTopics);
+            return Ok(new { Message = "CourseTopics row updated successfully" });
+        }
+
+
     }
 }

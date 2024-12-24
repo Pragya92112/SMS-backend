@@ -77,8 +77,11 @@ namespace Project_sms.DataBase_Helper
                 }
                 catch (Exception)
                 {
-                    // Handle exception
+                  
                 }
+
+
+
             }
 
 
@@ -252,6 +255,22 @@ namespace Project_sms.DataBase_Helper
                 }
             }
             return topics;
+        }
+
+
+
+
+        public void UpdateCourseTopicsByID(CreateCourseTopics courseTopics)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                SqlCommand cmd = new SqlCommand("UPDATE CourseTopics SET TopicName = @TopicName WHERE Id = @Id", conn);
+                cmd.Parameters.AddWithValue("@Id", courseTopics.TopicsID);
+                cmd.Parameters.AddWithValue("@TopicName", courseTopics.TopicName);
+
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
         }
 
     }
