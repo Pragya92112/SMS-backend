@@ -19,7 +19,7 @@ namespace Project_sms.Controllers
 
 
 
-        [HttpPost("Add ClassTeacherAssignment")]
+        [HttpPost("AddClassTeacherAssignment")]
         public IActionResult AddClassTeacherAssignment([FromBody] Create_ClassTeacherAssignment _ClassTeacherAssignment)
         {
             _classTeacherAssignmentDBH.AddClassTeacherAssignment(_ClassTeacherAssignment);

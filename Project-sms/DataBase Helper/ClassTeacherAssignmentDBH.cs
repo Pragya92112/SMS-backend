@@ -17,12 +17,11 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO ClassTeacherAssignment (AssignmentID, ClassId,SectionId,TeacherId,AssignedDate) VALUES (@AssignmentID, @ClassId,@SectionId,@TeacherId,@AssignedDate)", conn);
-                cmd.Parameters.AddWithValue("@AssignmentID", _ClassTeacherAssignment.AssignmentID);
+                SqlCommand cmd = new SqlCommand("INSERT INTO ClassTeacherAssignment (ClassId,SectionId,TeacherId) VALUES ( @ClassId,@SectionId,@TeacherId)", conn);
+                
                 cmd.Parameters.AddWithValue("@ClassId", _ClassTeacherAssignment.ClassId);
                 cmd.Parameters.AddWithValue("@SectionId", _ClassTeacherAssignment.SectionId);
                 cmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
-                cmd.Parameters.AddWithValue("@AssignedDate", _ClassTeacherAssignment.AssignedDate);
                 conn.Open();
                 cmd.ExecuteNonQuery();
             }
