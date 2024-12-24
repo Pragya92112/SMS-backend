@@ -13,9 +13,26 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public void AddClassTeacherAssignment(Create_ClassTeacherAssignment _ClassTeacherAssignment)
+        public async Task<bool> ExecuteNonQueryAsync(string query, Dictionary<string, object> parameters)
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            try
+            {
+                using (SqlConnection connection = new SqlConnection(_connectionString))
+                {
+                    await connection.OpenAsync();
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        foreach (var param in parameters)
+                        {
+                            command.Parameters.AddWithValue(param.Key, param.Value ?? DBNull.Value);
+                        }
+
+                        int affectedRows = await command.ExecuteNonQueryAsync();
+                        return affectedRows > 0;
+                    }
+                }
+            }
+            catch
             {
                 SqlCommand cmd = new SqlCommand("INSERT INTO ClassTeacherAssignment (ClassId,SectionId,TeacherId) VALUES ( @ClassId,@SectionId,@TeacherId)", conn);
                 
@@ -27,5 +44,5 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-    }
+  
 }

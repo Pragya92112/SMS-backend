@@ -81,6 +81,18 @@ namespace Project_sms.DataBase_Helper
                 }
             }
 
+
+
+
+
+
+
+
+
+
+
+
+
             return topics;
         }
 
@@ -183,6 +195,34 @@ namespace Project_sms.DataBase_Helper
                     // Set the error message.
                     errorMessage = ex.Message;
                     return false;
+                }
+            }
+        }
+
+
+
+
+        public async Task<List<Dictionary<string, object>>> GetDataAsync(string query)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                await connection.OpenAsync();
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
+                    {
+                        var result = new List<Dictionary<string, object>>();
+                        while (await reader.ReadAsync())
+                        {
+                            var row = new Dictionary<string, object>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                            }
+                            result.Add(row);
+                        }
+                        return result;
+                    }
                 }
             }
         }
