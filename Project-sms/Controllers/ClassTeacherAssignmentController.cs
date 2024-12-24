@@ -9,7 +9,6 @@ namespace Project_sms.Controllers
     [ApiController]
     public class ClassTeacherAssignmentController : ControllerBase
     {
-
         private readonly ClassTeacherAssignmentDBH _classTeacherAssignmentDBH;
 
         public ClassTeacherAssignmentController(ClassTeacherAssignmentDBH classTeacherAssignmentDBH)
@@ -17,15 +16,18 @@ namespace Project_sms.Controllers
             _classTeacherAssignmentDBH = classTeacherAssignmentDBH;
         }
 
-
-
         [HttpPost("AddClassTeacherAssignment")]
         public IActionResult AddClassTeacherAssignment([FromBody] Create_ClassTeacherAssignment _ClassTeacherAssignment)
         {
-            _classTeacherAssignmentDBH.AddClassTeacherAssignment(_ClassTeacherAssignment);
-            return Ok(new { Message = "ClassTeacherAssignment added successfully" });
-        }
+            string result = _classTeacherAssignmentDBH.AddClassTeacherAssignment(_ClassTeacherAssignment);
 
+            if (result.Contains("already assigned"))
+            {
+                return BadRequest(new { Message = result });
+            }
+
+            return Ok(new { Message = result });
+        }
     }
 
 }
