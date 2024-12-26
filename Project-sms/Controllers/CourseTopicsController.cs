@@ -118,7 +118,7 @@ namespace Project_sms.Controllers
 
             if (_dbHelper.DeleteTopic(id, out string errorMessage))
             {
-                return Ok(new { Message = "Subj Topic deleted successfully" });
+                return Ok(new { Message = "Subject Topic deleted successfully" });
             }
             else
             {
