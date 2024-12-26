@@ -151,9 +151,9 @@ namespace Project_sms.Controllers
 
 
         [HttpPut("UpdateByCourseTopicsId/{CourseTopicsId}")]
-        public IActionResult UpdateCourseTopicsByID(int TopicsID, [FromBody] CreateCourseTopics courseTopics)
+        public IActionResult UpdateCourseTopicsByID(int CourseTopicsId, [FromBody] CreateCourseTopics courseTopics)
         {
-            if (courseTopics.TopicsID != TopicsID)
+            if (courseTopics.TopicsID != CourseTopicsId)
             {
                 return BadRequest(new { Message = "CourseTopics ID mismatch" });
             }
