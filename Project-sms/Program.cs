@@ -133,6 +133,11 @@ builder.Services.AddSingleton<QuizSDBh>(provider =>
     return new QuizSDBh(connectionString);
 });
 
+builder.Services.AddSingleton<StudentAttendenceDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new StudentAttendenceDBH(connectionString);
+});
 
 // Student TimeTable
 builder.Services.AddSingleton<TimeTableDBH>(provider =>
