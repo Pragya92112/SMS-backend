@@ -23,15 +23,20 @@ namespace Project_sms.Controllers
 SELECT 
     cls.ClassName,
     sec.SectionName,
-    sec.SectionId
+    sec.SectionId,
+    cta.TeacherId,
+    t.Name AS TeacherName
 FROM 
     ClassTeacherAssignment cta
 INNER JOIN 
     Classes cls ON cta.ClassId = cls.ClassId
 INNER JOIN 
     Sections sec ON cta.SectionId = sec.SectionId
+INNER JOIN 
+    AddTeachers t ON cta.TeacherId = t.EnrollmentNumber
 WHERE 
     cta.TeacherId = @TeacherId;";
+
 
 
             // Using the input parameter in the query
