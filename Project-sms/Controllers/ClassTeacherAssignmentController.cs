@@ -30,4 +30,33 @@ namespace Project_sms.Controllers
         }
     }
 
+    [HttpGet("GetCreate_ClassTeacherAssignment/{ClassId,SectionId,TeacherId}")]
+    public IActionResult GetCreate_ClassTeacherAssignmentByID(int ClassId, int SectionId, int TeacherId)
+    {
+        var assignments = _classTeacherAssignmentDBH.GetCreate_ClassTeacherAssignmentByID(ClassId, SectionId, TeacherId);
+        return Ok(assignments);
+    }
+
+
+
+    [HttpDelete("DeleteCreate_ClassTeacherAssignment/{AssignmentID}")]
+    public IActionResult DeleteCreate_ClassTeacherAssignmentById(int AssignmentID)
+    {
+        _classTeacherAssignmentDBH.DeleteCreate_ClassTeacherAssignmentById(AssignmentID);
+        return Ok(new { Message = "Create_ClassTeacherAssignment row deleted successfully" });
+    }
+
+
+    [HttpGet("GetCreate_ClassTeacherAssignmentByID/{AssignmentID}")]
+    public IActionResult GetCreate_ClassTeacherAssignmentById(int AssignmentID)
+    {
+        var assignments = _classTeacherAssignmentDBH.GetCreate_ClassTeacherAssignmentById(AssignmentID);
+        if (assignments == null)
+        {
+            return NotFound(new { Message = "Create_ClassTeacherAssignment row not found" });
+        }
+        return Ok(assignments);
+    }
+
+
 }
