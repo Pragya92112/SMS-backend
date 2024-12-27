@@ -1,12 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using System.Collections.Generic;
 
 namespace Project_sms.Controllers
 {
-
     [ApiController]
+    [Route("[controller]")]
     public class ClassTeacherAssignmentController : ControllerBase
     {
         private readonly ClassTeacherAssignmentDBH _classTeacherAssignmentDBH;
@@ -16,7 +16,7 @@ namespace Project_sms.Controllers
             _classTeacherAssignmentDBH = classTeacherAssignmentDBH;
         }
 
-        [HttpPost("AddClassTeacherAssignment")]
+        [HttpPost("Add")]
         public IActionResult AddClassTeacherAssignment([FromBody] Create_ClassTeacherAssignment _ClassTeacherAssignment)
         {
             string result = _classTeacherAssignmentDBH.AddClassTeacherAssignment(_ClassTeacherAssignment);
@@ -28,35 +28,56 @@ namespace Project_sms.Controllers
 
             return Ok(new { Message = result });
         }
+
+        [HttpPut("Update/{id}")]
+        public IActionResult UpdateClassTeacherAssignment(int id, [FromBody] Create_ClassTeacherAssignment _ClassTeacherAssignment)
+        {
+            string result = _classTeacherAssignmentDBH.UpdateClassTeacherAssignment(id, _ClassTeacherAssignment);
+
+            if (result.Contains("does not exist"))
+            {
+                return BadRequest(new { Message = result });
+            }
+
+            if (result.Contains("already assigned"))
+            {
+                return BadRequest(new { Message = result });
+            }
+
+            if (result.Contains("not found"))
+            {
+                return NotFound(new { Message = result });
+            }
+
+            return Ok(new { Message = result });
+        }
+
+
+        [HttpDelete("Delete/{id}")]
+        public IActionResult DeleteClassTeacherAssignment(int id)
+        {
+            string result = _classTeacherAssignmentDBH.DeleteClassTeacherAssignment(id);
+            return Ok(new { Message = result });
+        }
+
+        [HttpGet("GetById/{id}")]
+        public IActionResult GetClassTeacherAssignmentById(int id)
+        {
+            var assignment = _classTeacherAssignmentDBH.GetClassTeacherAssignmentById(id);
+
+            if (assignment == null)
+            {
+                return NotFound(new { Message = "Assignment not found." });
+            }
+
+            return Ok(assignment);
+        }
+
+        [HttpGet("GetAll")]
+        public IActionResult GetAllClassTeacherAssignments()
+        {
+            List<Create_ClassTeacherAssignment> assignments = _classTeacherAssignmentDBH.GetAllClassTeacherAssignments();
+            return Ok(assignments);
+        }
     }
-
-    //[HttpGet("GetCreate_ClassTeacherAssignment/{ClassId,SectionId,TeacherId}")]
-    //public IActionResult GetCreate_ClassTeacherAssignmentByID(int ClassId, int SectionId, int TeacherId)
-    //{
-    //    var assignments = _classTeacherAssignmentDBH.GetCreate_ClassTeacherAssignmentByID(ClassId, SectionId, TeacherId);
-    //    return Ok(assignments);
-    //}
-
-
-
-    //[HttpDelete("DeleteCreate_ClassTeacherAssignment/{AssignmentID}")]
-    //public IActionResult DeleteCreate_ClassTeacherAssignmentById(int AssignmentID)
-    //{
-    //    _classTeacherAssignmentDBH.DeleteCreate_ClassTeacherAssignmentById(AssignmentID);
-    //    return Ok(new { Message = "Create_ClassTeacherAssignment row deleted successfully" });
-    //}
-
-
-    //[HttpGet("GetCreate_ClassTeacherAssignmentByID/{AssignmentID}")]
-    //public IActionResult GetCreate_ClassTeacherAssignmentById(int AssignmentID)
-    //{
-    //    var assignments = _classTeacherAssignmentDBH.GetCreate_ClassTeacherAssignmentById(AssignmentID);
-    //    if (assignments == null)
-    //    {
-    //        return NotFound(new { Message = "Create_ClassTeacherAssignment row not found" });
-    //    }
-    //    return Ok(assignments);
-    //}
-
-
 }

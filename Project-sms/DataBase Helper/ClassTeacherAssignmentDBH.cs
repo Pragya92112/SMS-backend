@@ -1,4 +1,5 @@
 ﻿using Project_sms.Data;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 
 namespace Project_sms.DataBase_Helper
@@ -18,7 +19,6 @@ namespace Project_sms.DataBase_Helper
             {
                 conn.Open();
 
-               
                 string checkSectionQuery = "SELECT COUNT(*) FROM ClassTeacherAssignment WHERE SectionId = @SectionId";
                 SqlCommand checkSectionCmd = new SqlCommand(checkSectionQuery, conn);
                 checkSectionCmd.Parameters.AddWithValue("@SectionId", _ClassTeacherAssignment.SectionId);
@@ -29,7 +29,6 @@ namespace Project_sms.DataBase_Helper
                     return "Class teacher is already assigned to this section.";
                 }
 
-               
                 string checkTeacherQuery = "SELECT COUNT(*) FROM ClassTeacherAssignment WHERE TeacherId = @TeacherId";
                 SqlCommand checkTeacherCmd = new SqlCommand(checkTeacherQuery, conn);
                 checkTeacherCmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
@@ -40,7 +39,6 @@ namespace Project_sms.DataBase_Helper
                     return "Class teacher is already assigned to another class.";
                 }
 
-               
                 string insertQuery = "INSERT INTO ClassTeacherAssignment (ClassId, SectionId, TeacherId) VALUES (@ClassId, @SectionId, @TeacherId)";
                 SqlCommand insertCmd = new SqlCommand(insertQuery, conn);
                 insertCmd.Parameters.AddWithValue("@ClassId", _ClassTeacherAssignment.ClassId);
@@ -52,88 +50,125 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-
-        public List<Create_ClassTeacherAssignment> GetCreate_ClassTeacherAssignmentByID(int ClassId, int SectionId, int TeacherId)
+        public string UpdateClassTeacherAssignment(int id, Create_ClassTeacherAssignment _ClassTeacherAssignment)
         {
-            var assignments = new List<Create_ClassTeacherAssignment>();
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                
+                string checkTeacherExistsQuery = "SELECT COUNT(*) FROM AddTeachers WHERE EnrollmentNumber = @TeacherId";
+                SqlCommand checkTeacherExistsCmd = new SqlCommand(checkTeacherExistsQuery, conn);
+                checkTeacherExistsCmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
+                int teacherExists = (int)checkTeacherExistsCmd.ExecuteScalar();
+
+                if (teacherExists == 0)
+                {
+                    return "The specified teacher does not exist.";
+                }
+
+                
+                string checkTeacherQuery = @"
+            SELECT COUNT(*) 
+            FROM ClassTeacherAssignment 
+            WHERE TeacherId = @TeacherId AND AssignmentID != @Id";
+                SqlCommand checkTeacherCmd = new SqlCommand(checkTeacherQuery, conn);
+                checkTeacherCmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
+                checkTeacherCmd.Parameters.AddWithValue("@Id", id);
+                int teacherCount = (int)checkTeacherCmd.ExecuteScalar();
+
+                if (teacherCount > 0)
+                {
+                    return "This teacher is already assigned to another section.";
+                }
+
+               
+                string updateQuery = @"
+            UPDATE ClassTeacherAssignment 
+            SET ClassId = @ClassId, SectionId = @SectionId, TeacherId = @TeacherId 
+            WHERE AssignmentID = @Id";
+                SqlCommand updateCmd = new SqlCommand(updateQuery, conn);
+                updateCmd.Parameters.AddWithValue("@ClassId", _ClassTeacherAssignment.ClassId);
+                updateCmd.Parameters.AddWithValue("@SectionId", _ClassTeacherAssignment.SectionId);
+                updateCmd.Parameters.AddWithValue("@TeacherId", _ClassTeacherAssignment.TeacherId);
+                updateCmd.Parameters.AddWithValue("@Id", id);
+
+                int rowsAffected = updateCmd.ExecuteNonQuery();
+
+                return rowsAffected > 0 ? "Class teacher assignment updated successfully." : "Assignment not found.";
+            }
+        }
+
+
+
+        public string DeleteClassTeacherAssignment(int id)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                string query = "DELETE FROM ClassTeacherAssignment WHERE AssignmentID = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", id);
+
+                int rowsAffected = cmd.ExecuteNonQuery();
+                return rowsAffected > 0 ? "Class teacher assignment deleted successfully." : "Assignment not found.";
+            }
+        }
+
+        public Create_ClassTeacherAssignment GetClassTeacherAssignmentById(int id)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+
+                string query = "SELECT * FROM ClassTeacherAssignment WHERE AssignmentID = @Id";
+                SqlCommand cmd = new SqlCommand(query, conn);
+                cmd.Parameters.AddWithValue("@Id", id);
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        return new Create_ClassTeacherAssignment
+                        {
+                            ClassId = (int)reader["ClassId"],
+                            SectionId = (int)reader["SectionId"],
+                            TeacherId = (int)reader["TeacherId"]
+                        };
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        public List<Create_ClassTeacherAssignment> GetAllClassTeacherAssignments()
+        {
+            List<Create_ClassTeacherAssignment> assignments = new List<Create_ClassTeacherAssignment>();
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                string query = "SELECT  ClassId, SectionId, TeacherId " +
-                               "FROM ClassTeacherAssignment " +
-                               "WHERE ClassId = @ClassId AND SectionId = @SectionId AND TeacherId = @TeacherId";
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    cmd.Parameters.AddWithValue("@ClassId", ClassId);
-                    cmd.Parameters.AddWithValue("@SectionId", SectionId);
-                    cmd.Parameters.AddWithValue("@TeacherId", TeacherId);
+                conn.Open();
 
-                    conn.Open();
-                    using (SqlDataReader reader = cmd.ExecuteReader())
+                string query = "SELECT * FROM ClassTeacherAssignment";
+                SqlCommand cmd = new SqlCommand(query, conn);
+
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
                     {
-                        while (reader.Read())
+                        assignments.Add(new Create_ClassTeacherAssignment
                         {
-                            assignments.Add(new Create_ClassTeacherAssignment
-                            {
-                                ClassId = reader.GetInt32(reader.GetOrdinal("ClassId")),
-                                SectionId = reader.GetInt32(reader.GetOrdinal("SectionId")),
-                                TeacherId = reader.GetInt32(reader.GetOrdinal("TeacherId")) 
-                            });
-                        }
+                            ClassId = (int)reader["ClassId"],
+                            SectionId = (int)reader["SectionId"],
+                            TeacherId = (int)reader["TeacherId"]
+                        });
                     }
                 }
             }
 
             return assignments;
         }
-
-
-        public void DeleteCreate_ClassTeacherAssignmentById(int AssignmentID)
-        {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                SqlCommand cmd = new SqlCommand("DELETE FROM ClassTeacherAssignment WHERE AssignmentID = @AssignmentID", conn);
-                cmd.Parameters.AddWithValue("@AssignmentID", AssignmentID);
-                conn.Open();
-                cmd.ExecuteNonQuery();
-            }
-        }
-
-
-        public Create_ClassTeacherAssignment GetCreate_ClassTeacherAssignmentById(int AssignmentID)
-        {
-            Create_ClassTeacherAssignment _ClassTeacherAssignment = null;
-
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                SqlCommand cmd = new SqlCommand("SELECT ClassId,SectionId,TeacherId FROM ClassTeacherAssignment WHERE AssignmentID = @AssignmentID", conn);
-                cmd.Parameters.AddWithValue("@AssignmentID", AssignmentID);
-                conn.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                if (reader.Read())
-                {
-                    _ClassTeacherAssignment = new Create_ClassTeacherAssignment
-                    {
-                        ClassId = (int)reader["ClassId"],
-                        SectionId = (int)reader["SectionId"],
-                        TeacherId = (int)reader["TeacherId"],
-
-                    };
-                }
-            }
-            return _ClassTeacherAssignment;
-        }
-
-
-
-
-
-
-
-
-
-
     }
-
 }

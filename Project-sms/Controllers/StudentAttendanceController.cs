@@ -18,19 +18,35 @@ namespace Project_sms.Controllers
         }
 
         // Add Attendance
-        [HttpPost("TakeAttendance")]
-        public IActionResult TakeAttendance([FromBody] List<StudentAttendance> attendanceRecords)
+        [HttpPost("TakeAttendanceByDate")]
+        public IActionResult TakeAttendanceByDate([FromBody] AttendanceByDateRequest request)
         {
-            if (attendanceRecords == null || attendanceRecords.Count == 0)
+            if (request == null || request.AttendanceRecords == null || request.AttendanceRecords.Count == 0)
                 return BadRequest("Invalid attendance data.");
 
-            var success = _attendanceDBH.AddAttendance(attendanceRecords);
+            
+            var isAttendanceSubmitted = _attendanceDBH.IsAttendanceSubmitted(request.SectionId, request.AttendanceDate);
+
+            if (isAttendanceSubmitted)
+            {
+                
+                var existingAttendance = _attendanceDBH.GetAttendanceByDateAndSection(request.SectionId, request.AttendanceDate);
+                return Ok(new
+                {
+                    Message = "Attendance already submitted for this date. Please update the existing attendance.",
+                    ExistingAttendance = existingAttendance
+                });
+            }
+
+            
+            var success = _attendanceDBH.AddAttendanceByDate(request.AttendanceRecords, request.AttendanceDate);
 
             if (success)
-                return Ok(new { Message = "Attendence Recorded Successfully" });
+                return Ok("Attendance recorded successfully for the specified date.");
 
             return StatusCode(500, "An error occurred while saving attendance.");
         }
+
 
         // Get Attendance by SectionId
         [HttpGet("GetAttendanceBySection/{sectionId}")]

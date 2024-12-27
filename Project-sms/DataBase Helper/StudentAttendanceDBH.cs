@@ -12,8 +12,70 @@ namespace Project_sms.DataBase_Helper
             _connectionString = connectionString;
         }
 
+
+        public bool IsAttendanceSubmitted(int sectionId, DateTime attendanceDate)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT COUNT(1)
+            FROM StudentAttendance
+            WHERE SectionId = @SectionId AND CAST(AttendanceDate AS DATE) = @AttendanceDate";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
+                    command.Parameters.AddWithValue("@AttendanceDate", attendanceDate.Date);
+
+                    connection.Open();
+                    return (int)command.ExecuteScalar() > 0;
+                }
+            }
+        }
+
+        // Retrieve existing attendance records for a specific date and section
+        public List<StudentAttendance> GetAttendanceByDateAndSection(int sectionId, DateTime attendanceDate)
+        {
+            var attendanceList = new List<StudentAttendance>();
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT AttendanceId, EnrollmentNumber, SectionId, AttendanceDate, IsPresent
+            FROM StudentAttendance
+            WHERE SectionId = @SectionId AND CAST(AttendanceDate AS DATE) = @AttendanceDate";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
+                    command.Parameters.AddWithValue("@AttendanceDate", attendanceDate.Date);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            attendanceList.Add(new StudentAttendance
+                            {
+                                AttendanceId = reader.GetInt32(0),
+                                EnrollmentNumber = reader.GetInt32(1),
+                                SectionId = reader.GetInt32(2),
+                                AttendanceDate = reader.GetDateTime(3),
+                                IsPresent = reader.GetBoolean(4)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return attendanceList;
+        }
+
+
+
+
         // Add Attendance for Students
-        public bool AddAttendance(List<StudentAttendance> attendanceRecords)
+        public bool AddAttendanceByDate(List<StudentAttendance> attendanceRecords, DateTime attendanceDate)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
@@ -25,14 +87,14 @@ namespace Project_sms.DataBase_Helper
                         foreach (var record in attendanceRecords)
                         {
                             var query = @"
-                            INSERT INTO StudentAttendance (EnrollmentNumber, SectionId, AttendanceDate, IsPresent)
-                            VALUES (@EnrollmentNumber, @SectionId, @AttendanceDate, @IsPresent)";
+                        INSERT INTO StudentAttendance (EnrollmentNumber, SectionId, AttendanceDate, IsPresent)
+                        VALUES (@EnrollmentNumber, @SectionId, @AttendanceDate, @IsPresent)";
 
                             using (var command = new SqlCommand(query, connection, transaction))
                             {
                                 command.Parameters.AddWithValue("@EnrollmentNumber", record.EnrollmentNumber);
                                 command.Parameters.AddWithValue("@SectionId", record.SectionId);
-                                command.Parameters.AddWithValue("@AttendanceDate", record.AttendanceDate);
+                                command.Parameters.AddWithValue("@AttendanceDate", attendanceDate);
                                 command.Parameters.AddWithValue("@IsPresent", record.IsPresent);
 
                                 command.ExecuteNonQuery();
@@ -50,6 +112,7 @@ namespace Project_sms.DataBase_Helper
                 }
             }
         }
+
 
         // Retrieve Attendance by SectionId
         public List<StudentAttendance> GetAttendanceBySection(int sectionId)
