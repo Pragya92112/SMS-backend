@@ -92,6 +92,12 @@ builder.Services.AddSingleton<TeacherDoubtDBH>(provider =>
     return new TeacherDoubtDBH(connectionString);
 });
 
+builder.Services.AddSingleton<StudentAttendanceDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new StudentAttendanceDBH(connectionString);
+});
+
 builder.Services.AddSingleton<TeacherimportantContactDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

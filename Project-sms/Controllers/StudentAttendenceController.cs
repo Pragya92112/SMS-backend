@@ -39,7 +39,7 @@ WHERE
 
 
 
-            // Using the input parameter in the query
+           
             var parameters = new Dictionary<string, object>
     {
         { "@TeacherId", enrollmentId }
