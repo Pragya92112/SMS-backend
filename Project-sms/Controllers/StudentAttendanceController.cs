@@ -27,7 +27,7 @@ namespace Project_sms.Controllers
             var success = _attendanceDBH.AddAttendance(attendanceRecords);
 
             if (success)
-                return Ok("Attendance recorded successfully.");
+                return Ok(new { Message = "Attendence Recorded Successfully" });
 
             return StatusCode(500, "An error occurred while saving attendance.");
         }
