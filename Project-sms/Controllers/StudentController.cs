@@ -18,7 +18,7 @@ namespace Project_sms.Controllers
         [HttpGet("GetStudents")]
         public async Task<IActionResult> GetEmployees()
         {
-            string query = "SELECT COUNT(*) AS TotalTeachers FROM AddTeachers;";
+            string query = "SELECT \r\n    c.ClassName, \r\n    s.SectionName, \r\n    t.Name, \r\n    a.ClassId, \r\n    a.SectionId, \r\n    a.TeacherId\r\nFROM \r\n    ClassTeacherAssignment a\r\nJOIN \r\n    Classes c ON a.ClassId = c.ClassId\r\nJOIN \r\n    Sections s ON a.SectionId = s.SectionId\r\nJOIN \r\n    AddTeachers t ON a.TeacherId = t.EnrollmentNumber\r\n";
             var employees = await _databaseHelper.GetDataAsync(query);
             return Ok(employees);
         }

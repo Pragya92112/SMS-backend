@@ -132,6 +132,7 @@ namespace Project_sms.DataBase_Helper
                     {
                         return new Create_ClassTeacherAssignment
                         {
+                            AssignmentID = (int)reader["AssignmentID"],
                             ClassId = (int)reader["ClassId"],
                             SectionId = (int)reader["SectionId"],
                             TeacherId = (int)reader["TeacherId"]
@@ -143,32 +144,33 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        public List<Create_ClassTeacherAssignment> GetAllClassTeacherAssignments()
+
+
+        public async Task<List<Dictionary<string, object>>> GetDataAsync(string query)
         {
-            List<Create_ClassTeacherAssignment> assignments = new List<Create_ClassTeacherAssignment>();
-
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                conn.Open();
-
-                string query = "SELECT * FROM ClassTeacherAssignment";
-                SqlCommand cmd = new SqlCommand(query, conn);
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
+                await connection.OpenAsync();
+                using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    while (reader.Read())
+                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
                     {
-                        assignments.Add(new Create_ClassTeacherAssignment
+                        var result = new List<Dictionary<string, object>>();
+                        while (await reader.ReadAsync())
                         {
-                            ClassId = (int)reader["ClassId"],
-                            SectionId = (int)reader["SectionId"],
-                            TeacherId = (int)reader["TeacherId"]
-                        });
+                            var row = new Dictionary<string, object>();
+                            for (int i = 0; i < reader.FieldCount; i++)
+                            {
+                                row[reader.GetName(i)] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                            }
+                            result.Add(row);
+                        }
+                        return result;
                     }
                 }
             }
-
-            return assignments;
         }
+
+
     }
 }

@@ -2,7 +2,8 @@
 {
     public class Create_ClassTeacherAssignment
     {
-       
+        public int AssignmentID { get; set; }
+        
         public int ClassId { get; set; }
 
         public int SectionId { get; set; }
