@@ -2,6 +2,8 @@
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
 using System.Collections.Generic;
+using static System.Collections.Specialized.BitVector32;
+using System.Xml.Linq;
 
 namespace Project_sms.Controllers
 {
@@ -78,7 +80,7 @@ namespace Project_sms.Controllers
         [HttpGet("GetALLClassTeachers")]
         public async Task<IActionResult> GetEmployees()
         {
-            string query = "SELECT \r\n    c.ClassName, \r\n    s.SectionName, \r\n    t.Name, \r\n    a.ClassId, \r\n    a.SectionId, \r\n    a.TeacherId\r\nFROM \r\n    ClassTeacherAssignment a\r\nJOIN \r\n    Classes c ON a.ClassId = c.ClassId\r\nJOIN \r\n    Sections s ON a.SectionId = s.SectionId\r\nJOIN \r\n    AddTeachers t ON a.TeacherId = t.EnrollmentNumber\r\n";
+            string query = "SELECT \r\n  a.AssignmentID,  c.ClassName, \r\n s.SectionName, \r\n t.Name, \r\n a.ClassId, \r\n a.SectionId, \r\n a.TeacherId\r\nFROM \r\n ClassTeacherAssignment a\r\nJOIN \r\n Classes c ON a.ClassId = c.ClassId\r\nJOIN \r\n Sections s ON a.SectionId = s.SectionId\r\nJOIN \r\n AddTeachers t ON a.TeacherId = t.EnrollmentNumber\r\n";
             var employees = await _classTeacherAssignmentDBH.GetDataAsync(query);
             return Ok(employees);
         }
