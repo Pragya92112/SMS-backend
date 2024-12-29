@@ -150,5 +150,31 @@ namespace Project_sms.DataBase_Helper
 
             return attendanceList;
         }
+
+
+
+        public bool UpdateAttendanceStatus(int attendanceId, bool isPresent)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            UPDATE StudentAttendance
+            SET IsPresent = @IsPresent
+            WHERE AttendanceId = @AttendanceId";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@AttendanceId", attendanceId);
+                    command.Parameters.AddWithValue("@IsPresent", isPresent);
+
+                    connection.Open();
+                    return command.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+
+
+
     }
 }

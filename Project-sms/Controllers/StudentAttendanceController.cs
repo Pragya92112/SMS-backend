@@ -60,5 +60,24 @@ namespace Project_sms.Controllers
 
             return Ok(attendanceList);
         }
+
+
+
+        [HttpPut("UpdateAttendanceStatus")]
+        public IActionResult UpdateAttendanceStatus([FromBody] StudentAttendance request)
+        {
+            if (request == null || request.AttendanceId <= 0)
+                return BadRequest("Invalid request data.");
+
+            var success = _attendanceDBH.UpdateAttendanceStatus(request.AttendanceId, request.IsPresent);
+
+            if (success)
+                return Ok("Attendance status updated successfully.");
+
+            return NotFound("Attendance record not found.");
+        }
+
+
+
     }
 }
