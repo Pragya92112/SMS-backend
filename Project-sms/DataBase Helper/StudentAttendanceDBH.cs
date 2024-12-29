@@ -33,7 +33,7 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        // Retrieve existing attendance records for a specific date and section
+       
         public List<StudentAttendance> GetAttendanceByDateAndSection(int sectionId, DateTime attendanceDate)
         {
             var attendanceList = new List<StudentAttendance>();
@@ -74,7 +74,6 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        // Add Attendance for Students
         public bool AddAttendanceByDate(List<StudentAttendance> attendanceRecords, DateTime attendanceDate)
         {
             using (var connection = new SqlConnection(_connectionString))
@@ -114,7 +113,7 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        // Retrieve Attendance by SectionId
+   
         public List<StudentAttendance> GetAttendanceBySection(int sectionId)
         {
             var attendanceList = new List<StudentAttendance>();
@@ -153,25 +152,43 @@ namespace Project_sms.DataBase_Helper
 
 
 
-        public bool UpdateAttendanceStatus(int attendanceId, bool isPresent)
+        public bool UpdateMultipleAttendance(List<StudentAttendance> attendanceRecords)
         {
             using (var connection = new SqlConnection(_connectionString))
             {
-                var query = @"
-            UPDATE StudentAttendance
-            SET IsPresent = @IsPresent
-            WHERE AttendanceId = @AttendanceId";
-
-                using (var command = new SqlCommand(query, connection))
+                connection.Open();
+                using (var transaction = connection.BeginTransaction())
                 {
-                    command.Parameters.AddWithValue("@AttendanceId", attendanceId);
-                    command.Parameters.AddWithValue("@IsPresent", isPresent);
+                    try
+                    {
+                        foreach (var record in attendanceRecords)
+                        {
+                            var query = @"
+                        UPDATE StudentAttendance
+                        SET IsPresent = @IsPresent
+                        WHERE AttendanceId = @AttendanceId";
 
-                    connection.Open();
-                    return command.ExecuteNonQuery() > 0;
+                            using (var command = new SqlCommand(query, connection, transaction))
+                            {
+                                command.Parameters.AddWithValue("@AttendanceId", record.AttendanceId);
+                                command.Parameters.AddWithValue("@IsPresent", record.IsPresent);
+
+                                command.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaction.Commit();
+                        return true;
+                    }
+                    catch
+                    {
+                        transaction.Rollback();
+                        return false;
+                    }
                 }
             }
         }
+
 
 
 

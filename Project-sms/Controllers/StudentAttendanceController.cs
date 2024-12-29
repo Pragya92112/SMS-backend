@@ -63,18 +63,18 @@ namespace Project_sms.Controllers
 
 
 
-        [HttpPut("UpdateAttendanceStatus")]
-        public IActionResult UpdateAttendanceStatus([FromBody] StudentAttendance request)
+        [HttpPut("UpdateStudentAttendance")]
+        public IActionResult UpdateAttendanceBatch([FromBody] List<StudentAttendance> attendanceRecords)
         {
-            if (request == null || request.AttendanceId <= 0)
+            if (attendanceRecords == null || attendanceRecords.Count == 0)
                 return BadRequest("Invalid request data.");
 
-            var success = _attendanceDBH.UpdateAttendanceStatus(request.AttendanceId, request.IsPresent);
+            var success = _attendanceDBH.UpdateMultipleAttendance(attendanceRecords);
 
             if (success)
-                return Ok("Attendance status updated successfully.");
+                return Ok("Attendance statuses updated successfully.");
 
-            return NotFound("Attendance record not found.");
+            return StatusCode(500, "An error occurred while updating attendance records.");
         }
 
 
