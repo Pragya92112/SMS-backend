@@ -190,7 +190,7 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        // Get attendance records for a specific student
+        
         public List<StudentAttendance> GetStudentAttendance(int enrollmentNumber)
         {
             var attendanceList = new List<StudentAttendance>();
@@ -228,7 +228,7 @@ namespace Project_sms.DataBase_Helper
             return attendanceList;
         }
 
-        // Get total classes and total presents for a specific student
+        
         public StudentAttendanceSummary GetStudentAttendanceSummary(int enrollmentNumber)
         {
             using (var connection = new SqlConnection(_connectionString))
@@ -252,14 +252,14 @@ namespace Project_sms.DataBase_Helper
                             return new StudentAttendanceSummary
                             {
                                 TotalClasses = reader.GetInt32(0),
-                                TotalPresents = reader.IsDBNull(1) ? 0 : reader.GetInt32(1) // Handle null in case of no presents
+                                TotalPresents = reader.IsDBNull(1) ? 0 : reader.GetInt32(1)
                             };
                         }
                     }
                 }
             }
 
-            return null; // Return null if no data is found
+            return null;
         }
 
 
