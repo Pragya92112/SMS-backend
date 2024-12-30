@@ -190,7 +190,77 @@ namespace Project_sms.DataBase_Helper
         }
 
 
+        // Get attendance records for a specific student
+        public List<StudentAttendance> GetStudentAttendance(int enrollmentNumber)
+        {
+            var attendanceList = new List<StudentAttendance>();
 
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT AttendanceId, EnrollmentNumber, SectionId, AttendanceDate, IsPresent
+            FROM StudentAttendance
+            WHERE EnrollmentNumber = @EnrollmentNumber
+            ORDER BY AttendanceDate DESC";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@EnrollmentNumber", enrollmentNumber);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            attendanceList.Add(new StudentAttendance
+                            {
+                                AttendanceId = reader.GetInt32(0),
+                                EnrollmentNumber = reader.GetInt32(1),
+                                SectionId = reader.GetInt32(2),
+                                AttendanceDate = reader.GetDateTime(3),
+                                IsPresent = reader.GetBoolean(4)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return attendanceList;
+        }
+
+        // Get total classes and total presents for a specific student
+        public StudentAttendanceSummary GetStudentAttendanceSummary(int enrollmentNumber)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT 
+                COUNT(*) AS TotalClasses,
+                SUM(CASE WHEN IsPresent = 1 THEN 1 ELSE 0 END) AS TotalPresents
+            FROM StudentAttendance
+            WHERE EnrollmentNumber = @EnrollmentNumber";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@EnrollmentNumber", enrollmentNumber);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new StudentAttendanceSummary
+                            {
+                                TotalClasses = reader.GetInt32(0),
+                                TotalPresents = reader.IsDBNull(1) ? 0 : reader.GetInt32(1) // Handle null in case of no presents
+                            };
+                        }
+                    }
+                }
+            }
+
+            return null; // Return null if no data is found
+        }
 
 
     }

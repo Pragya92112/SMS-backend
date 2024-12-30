@@ -78,6 +78,35 @@ namespace Project_sms.Controllers
         }
 
 
+        [HttpGet("GetStudentAttendance/{enrollmentNumber}")]
+        public IActionResult GetStudentAttendance(int enrollmentNumber)
+        {
+            if (enrollmentNumber <= 0)
+                return BadRequest("Invalid enrollment number.");
+
+            var attendanceRecords = _attendanceDBH.GetStudentAttendance(enrollmentNumber);
+
+            if (attendanceRecords == null || attendanceRecords.Count == 0)
+                return NotFound("No attendance records found for the specified student.");
+
+            return Ok(attendanceRecords);
+        }
+
+
+        [HttpGet("GetStudentAttendanceSummary/{enrollmentNumber}")]
+        public IActionResult GetStudentAttendanceSummary(int enrollmentNumber)
+        {
+            if (enrollmentNumber <= 0)
+                return BadRequest("Invalid enrollment number.");
+
+            var summary = _attendanceDBH.GetStudentAttendanceSummary(enrollmentNumber);
+
+            if (summary == null)
+                return NotFound("No attendance records found for the specified student.");
+
+            return Ok(summary);
+        }
+
 
     }
 }
