@@ -86,6 +86,15 @@ builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
 });
 
 
+// LeaveApplicationsTeacher
+
+builder.Services.AddSingleton<LeaveApplicationsTeacherDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new LeaveApplicationsTeacherDBH(connectionString);
+});
+
+
 builder.Services.AddSingleton<TeacherDoubtDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
