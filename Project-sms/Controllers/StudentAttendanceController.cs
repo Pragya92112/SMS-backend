@@ -89,9 +89,9 @@ namespace Project_sms.Controllers
             var success = _attendanceDBH.UpdateMultipleAttendance(attendanceRecords);
 
             if (success)
-                return Ok("Attendance statuses updated successfully.");
+                return Ok(new { Message = "Attendance statuses updated successfully." });
 
-            return StatusCode(500, "An error occurred while updating attendance records.");
+            return StatusCode(500, "An error occurred while updating attendance records.");
         }
 
 
