@@ -7,9 +7,10 @@
 
         public string Time { get; set; }
 
-        public string TeacherName { get; set; }
+        public int TeacherId { get; set; }
         public string Subject { get; set; }
 
         public int SectionId { get; set; }
+
     }
 }
