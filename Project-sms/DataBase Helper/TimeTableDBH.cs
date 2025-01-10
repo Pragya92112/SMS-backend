@@ -47,26 +47,32 @@ namespace Project_sms.DataBase_Helper
 
 
         // Method to add a new state
-        public void AddTimeTable(TimeTable timeTable)
+        public void AddTimeTableEntries(TimeTableRequest request)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetable (TimeSlot, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday,SectionId) VALUES (@TimeSlot, @Sunday,@Monday,@Tuesday,@Wednesday,@Thursday,@Friday,@Saturday,@SectionId)", conn);
-                cmd.Parameters.AddWithValue("@TimeSlot", timeTable.TimeSlot);
-                cmd.Parameters.AddWithValue("@Sunday", timeTable.Sunday);
-                cmd.Parameters.AddWithValue("@Monday", timeTable.Monday);
-                cmd.Parameters.AddWithValue("@Tuesday", timeTable.Tuesday);
-                cmd.Parameters.AddWithValue("@Wednesday", timeTable.Wednesday);
-                cmd.Parameters.AddWithValue("@Thursday", timeTable.Thursday);
-                cmd.Parameters.AddWithValue("@Friday", timeTable.Friday);
-                cmd.Parameters.AddWithValue("@Saturday", timeTable.Saturday);
-                cmd.Parameters.AddWithValue("@SectionId", timeTable.SectionId);
                 conn.Open();
-                cmd.ExecuteNonQuery();
+                foreach (var entry in request.TimeTableEntries)
+                {
+                    SqlCommand cmd = new SqlCommand(
+                        "INSERT INTO StudentTimetable (TimeSlot, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, SectionId) VALUES (@TimeSlot, @Sunday, @Monday, @Tuesday, @Wednesday, @Thursday, @Friday, @Saturday, @SectionId)", conn);
+
+                    cmd.Parameters.AddWithValue("@TimeSlot", entry.TimeSlot);
+                    cmd.Parameters.AddWithValue("@Sunday", entry.Sunday);
+                    cmd.Parameters.AddWithValue("@Monday", entry.Monday);
+                    cmd.Parameters.AddWithValue("@Tuesday", entry.Tuesday);
+                    cmd.Parameters.AddWithValue("@Wednesday", entry.Wednesday);
+                    cmd.Parameters.AddWithValue("@Thursday", entry.Thursday);
+                    cmd.Parameters.AddWithValue("@Friday", entry.Friday);
+                    cmd.Parameters.AddWithValue("@Saturday", entry.Saturday);
+                    cmd.Parameters.AddWithValue("@SectionId", request.SectionId);
+
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
-        
+
         public void DeleteTimeTableById(int TimetbaleId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))

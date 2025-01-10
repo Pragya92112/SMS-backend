@@ -23,13 +23,17 @@ namespace Project_sms.Controllers
             return Ok(subject);
         }
 
-        [HttpPost("Add TimeTable")]
-        public IActionResult AddTimeTable([FromBody] TimeTable timeTable)
+        [HttpPost("AddTimeTable")]
+        public IActionResult AddTimeTable([FromBody] TimeTableRequest request)
         {
-            _timeTableDBH.AddTimeTable(timeTable);
-            return Ok(new { Message = "TimeTable added successfully" });
-        }
+            if (request.TimeTableEntries == null || request.TimeTableEntries.Count == 0)
+            {
+                return BadRequest(new { Message = "No timetable entries provided." });
+            }
 
+            _timeTableDBH.AddTimeTableEntries(request);
+            return Ok(new { Message = "Timetable entries added successfully." });
+        }
 
         [HttpDelete("{TimetbaleId}")]
         public IActionResult DeleteTimeTable(int TimetbaleId)
@@ -49,9 +53,6 @@ namespace Project_sms.Controllers
             }
             return Ok(timetableRow);
         }
-
-
-
 
         [HttpPut("{TimetbaleId}")]
         public IActionResult UpdateTimeTable(int TimetbaleId, [FromBody] TimeTable timeTable)
