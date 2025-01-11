@@ -225,34 +225,9 @@ builder.Services.AddSingleton<StudentsNotificationDBH>(provider =>
 });
 
 
-// FeeCategory Builder
-
-builder.Services.AddSingleton<FeeCategoryDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new FeeCategoryDBH(connectionString);
-});
 
 
 
-
-
-// FeeStructureDetails Builder
-
-builder.Services.AddSingleton<FeeStructureDetailsDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new FeeStructureDetailsDBH(connectionString);
-});
-
-
-// FeeStructures
-
-builder.Services.AddSingleton<FeeStructuresDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new FeeStructuresDBH(connectionString);
-});
 
 
 // CreateAdmin Builder
