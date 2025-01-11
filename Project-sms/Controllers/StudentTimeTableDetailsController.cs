@@ -37,14 +37,17 @@ namespace Project_sms.Controllers
         }
 
 
-        [HttpPost("Add TimeTable Details")]
-        public IActionResult AddTimeTable([FromBody] CreateStudentTimeTableDetails timeTableDetails)
+        [HttpPost("AddTimeTableDetails")]
+        public IActionResult AddTimeTable([FromBody] StudentTimeTableDetailsRequest request)
         {
-            _studentTimeTableDetailsDBH.AddTimeTableDetails(timeTableDetails);
-            return Ok(new { Message = "TimeTableDetails added successfully" });
+            if (request.TimeTableDetailsList == null || request.TimeTableDetailsList.Count == 0)
+            {
+                return BadRequest(new { Message = "TimeTableDetails list cannot be empty." });
+            }
+
+            _studentTimeTableDetailsDBH.AddTimeTableDetails(request.TimeTableDetailsList, request.SectionId);
+            return Ok(new { Message = "TimeTableDetails added successfully." });
         }
-
-
 
 
         [HttpDelete("DeleteTimeTableDetails/{TimetbaleId}")]

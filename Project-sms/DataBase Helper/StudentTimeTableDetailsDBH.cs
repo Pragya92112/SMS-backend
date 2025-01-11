@@ -41,23 +41,25 @@ namespace Project_sms.DataBase_Helper
             return timetabledetails;
         }
 
-
-        // Method to add a new Time table details
-        public void AddTimeTableDetails(CreateStudentTimeTableDetails createStudentTimeTable)
+        public void AddTimeTableDetails(List<CreateStudentTimeTableDetails> timeTableDetailsList, int sectionId)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetableDetails " +
-                    "(Day, Time, TeacherId, Subject,SectionId) VALUES " +
-                    "(@Day, @Time,@TeacherId,@Subject,@SectionId)", conn);
-
-                cmd.Parameters.AddWithValue("@Day", createStudentTimeTable.Day);
-                cmd.Parameters.AddWithValue("@Time", createStudentTimeTable.Time);
-                cmd.Parameters.AddWithValue("@TeacherId", createStudentTimeTable.TeacherId);
-                cmd.Parameters.AddWithValue("@Subject", createStudentTimeTable.Subject);
-                cmd.Parameters.AddWithValue("@SectionId", createStudentTimeTable.SectionId);
                 conn.Open();
-                cmd.ExecuteNonQuery();
+                foreach (var timeTableDetails in timeTableDetailsList)
+                {
+                    SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetableDetails " +
+                        "(Day, Time, TeacherId, Subject, SectionId) VALUES " +
+                        "(@Day, @Time, @TeacherId, @Subject, @SectionId)", conn);
+
+                    cmd.Parameters.AddWithValue("@Day", timeTableDetails.Day);
+                    cmd.Parameters.AddWithValue("@Time", timeTableDetails.Time);
+                    cmd.Parameters.AddWithValue("@TeacherId", timeTableDetails.TeacherId);
+                    cmd.Parameters.AddWithValue("@Subject", timeTableDetails.Subject);
+                    cmd.Parameters.AddWithValue("@SectionId", sectionId);
+
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
 
