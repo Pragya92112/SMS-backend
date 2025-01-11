@@ -94,6 +94,12 @@ builder.Services.AddSingleton<LeaveApplicationsTeacherDBH>(provider =>
     return new LeaveApplicationsTeacherDBH(connectionString);
 });
 
+builder.Services.AddSingleton<TeacherTimeTableDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new TeacherTimeTableDBH(connectionString);
+});
+
 
 builder.Services.AddSingleton<TeacherDoubtDBH>(provider =>
 {
