@@ -19,7 +19,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TimetableDetailsId, Day, Time, TeacherName,Subject, SectionId FROM StudentTimetableDetails WHERE SectionId = @SectionId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT TimetableDetailsId, Day, Time, TeacherId,Subject, SectionId FROM StudentTimetableDetails WHERE SectionId = @SectionId", conn);
                 cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -31,7 +31,7 @@ namespace Project_sms.DataBase_Helper
                         TimetableDetailsId = (int)reader["TimetableDetailsId"],
                         Day = reader["Day"].ToString(),
                         Time = reader["Time"].ToString(),
-                        TeacherName = reader["TeacherName"].ToString(),
+                        TeacherId = (int)reader["TeacherId"],
                         Subject = reader["Subject"].ToString(),
                         SectionId = (int)reader["SectionId"]
 
@@ -48,12 +48,12 @@ namespace Project_sms.DataBase_Helper
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 SqlCommand cmd = new SqlCommand("INSERT INTO StudentTimetableDetails " +
-                    "(Day, Time, TeacherName, Subject,SectionId) VALUES " +
-                    "(@Day, @Time,@TeacherName,@Subject,@SectionId)", conn);
+                    "(Day, Time, TeacherId, Subject,SectionId) VALUES " +
+                    "(@Day, @Time,@TeacherId,@Subject,@SectionId)", conn);
 
                 cmd.Parameters.AddWithValue("@Day", createStudentTimeTable.Day);
                 cmd.Parameters.AddWithValue("@Time", createStudentTimeTable.Time);
-                cmd.Parameters.AddWithValue("@TeacherName", createStudentTimeTable.TeacherName);
+                cmd.Parameters.AddWithValue("@TeacherId", createStudentTimeTable.TeacherId);
                 cmd.Parameters.AddWithValue("@Subject", createStudentTimeTable.Subject);
                 cmd.Parameters.AddWithValue("@SectionId", createStudentTimeTable.SectionId);
                 conn.Open();
@@ -81,7 +81,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TimetableDetailsId,Day, Time, TeacherName, Subject, SectionId FROM StudentTimetableDetails WHERE TimetableDetailsId = @TimetableDetailsId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT TimetableDetailsId,Day, Time, TeacherId, Subject, SectionId FROM StudentTimetableDetails WHERE TimetableDetailsId = @TimetableDetailsId", conn);
                 cmd.Parameters.AddWithValue("@TimetableDetailsId", TimetableDetailsId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -93,7 +93,7 @@ namespace Project_sms.DataBase_Helper
                         TimetableDetailsId = (int)reader["TimetableDetailsId"],
                         Day = reader["Day"].ToString(),
                         Time = reader["Time"].ToString(),
-                        TeacherName = reader["TeacherName"].ToString(),
+                        TeacherId = (int)reader["TeacherId"],
                         Subject = reader["Subject"].ToString(),
                         SectionId = (int)reader["SectionId"]
                     };
@@ -110,11 +110,11 @@ namespace Project_sms.DataBase_Helper
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 SqlCommand cmd = new SqlCommand("UPDATE StudentTimetableDetails SET" +
-                    " Day = @Day, Time = @Time, TeacherName = @TeacherName, Subject = @Subject WHERE TimetableDetailsId = @TimetableDetailsId", conn);
+                    " Day = @Day, Time = @Time, TeacherId = @TeacherId, Subject = @Subject WHERE TimetableDetailsId = @TimetableDetailsId", conn);
                 cmd.Parameters.AddWithValue("@TimetableDetailsId", createStudentTimeTableDetails.TimetableDetailsId);
                 cmd.Parameters.AddWithValue("@Day", createStudentTimeTableDetails.Day);
                 cmd.Parameters.AddWithValue("@Time", createStudentTimeTableDetails.Time);
-                cmd.Parameters.AddWithValue("@TeacherName", createStudentTimeTableDetails.TeacherName);
+                cmd.Parameters.AddWithValue("@TeacherId", createStudentTimeTableDetails.TeacherId);
                 cmd.Parameters.AddWithValue("@Subject", createStudentTimeTableDetails.Subject);
           
 
