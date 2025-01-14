@@ -51,5 +51,35 @@ namespace Project_sms.Controllers
             return Ok(timeTable);
         }
 
+
+
+        [HttpGet("GetTeacherTimeTableDetails")]
+        public async Task<IActionResult> GetTeacherTimeTableDetails(int teacherId)
+        {
+            string query = @"
+       SELECT 
+    STD.TimetableDetailsId,
+    STD.Time AS TimeSlot,
+    MAX(CASE WHEN STD.Day = 'Sunday' THEN STD.Subject ELSE NULL END) AS Sunday,
+    MAX(CASE WHEN STD.Day = 'Monday' THEN STD.Subject ELSE NULL END) AS Monday,
+    MAX(CASE WHEN STD.Day = 'Tuesday' THEN STD.Subject ELSE NULL END) AS Tuesday,
+    MAX(CASE WHEN STD.Day = 'Wednesday' THEN STD.Subject ELSE NULL END) AS Wednesday,
+    MAX(CASE WHEN STD.Day = 'Thursday' THEN STD.Subject ELSE NULL END) AS Thursday,
+    MAX(CASE WHEN STD.Day = 'Friday' THEN STD.Subject ELSE NULL END) AS Friday,
+    MAX(CASE WHEN STD.Day = 'Saturday' THEN STD.Subject ELSE NULL END) AS Saturday,
+    STD.TeacherId
+FROM 
+    StudentTimetableDetails STD
+WHERE 
+    STD.TeacherId = @TeacherId
+GROUP BY 
+    STD.TimetableDetailsId, STD.Time, STD.TeacherId
+ORDER BY 
+    STD.Time;";
+
+            var timeTable = await _teacherTimeTableDBH.GetDataAsync(query, new SqlParameter("@TeacherId", teacherId));
+            return Ok(timeTable);
+        }
+
     }
 }
