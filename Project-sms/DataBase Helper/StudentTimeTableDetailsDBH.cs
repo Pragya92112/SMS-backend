@@ -13,33 +13,55 @@ namespace Project_sms.DataBase_Helper
         }
 
 
-        public List<CreateStudentTimeTableDetails> GetTimeTableDetailsBySectionId(int SectionId)
+        public List<Dictionary<string, object>> GetTimeTableDetailsBySectionId(int SectionId)
         {
-            var timetabledetails = new List<CreateStudentTimeTableDetails>();
+            var timetabledetails = new List<Dictionary<string, object>>();
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT TimetableDetailsId, Day, Time, TeacherId,Subject, SectionId FROM StudentTimetableDetails WHERE SectionId = @SectionId", conn);
+                string query = @"
+            SELECT 
+                std.TimetableDetailsId, 
+                std.Day, 
+                std.Time, 
+                std.TeacherId, 
+                at.Name AS TeacherName, 
+                std.Subject, 
+                std.SectionId
+            FROM 
+                StudentTimetableDetails std
+            JOIN 
+                AddTeachers at 
+            ON 
+                std.TeacherId = at.EnrollmentNumber
+            WHERE 
+                std.SectionId = @SectionId";
+
+                SqlCommand cmd = new SqlCommand(query, conn);
                 cmd.Parameters.AddWithValue("@SectionId", SectionId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
 
                 while (reader.Read())
                 {
-                    timetabledetails.Add(new CreateStudentTimeTableDetails
-                    {
-                        TimetableDetailsId = (int)reader["TimetableDetailsId"],
-                        Day = reader["Day"].ToString(),
-                        Time = reader["Time"].ToString(),
-                        TeacherId = (int)reader["TeacherId"],
-                        Subject = reader["Subject"].ToString(),
-                        SectionId = (int)reader["SectionId"]
+                    var row = new Dictionary<string, object>
+            {
+                { "TimetableDetailsId", reader["TimetableDetailsId"] },
+                { "Day", reader["Day"].ToString() },
+                { "Time", reader["Time"].ToString() },
+                { "TeacherId", reader["TeacherId"] },
+                { "TeacherName", reader["TeacherName"].ToString() },
+                { "Subject", reader["Subject"].ToString() },
+                { "SectionId", reader["SectionId"] }
+            };
 
-                    });
+                    timetabledetails.Add(row);
                 }
             }
+
             return timetabledetails;
         }
+
 
         public void AddTimeTableDetails(List<CreateStudentTimeTableDetails> timeTableDetailsList, int sectionId)
         {
