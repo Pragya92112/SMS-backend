@@ -22,43 +22,75 @@ namespace Project_sms.Controllers
         {
             if (loginModel.EnrollmentNumber.HasValue && !string.IsNullOrEmpty(loginModel.Password))
             {
+                string role = null;
 
                 if (_authHelper.ValidateStudent(loginModel.EnrollmentNumber.Value, loginModel.Password))
                 {
-                    var token = _jwtTokenHelper.GenerateToken(loginModel.EnrollmentNumber.Value, "Student");
-                    return Ok(new
-                    {
-                        token,
-                        id = loginModel.EnrollmentNumber.Value,
-                        role = "Student"
-                    });
+                    role = "Student";
                 }
-
                 else if (_authHelper.ValidateTeacher(loginModel.EnrollmentNumber.Value, loginModel.Password))
                 {
-                    var token = _jwtTokenHelper.GenerateToken(loginModel.EnrollmentNumber.Value, "Teacher");
-                    return Ok(new
-                    {
-                        token,
-                        id = loginModel.EnrollmentNumber.Value,
-                        role = "Teacher"
-                    });
+                    role = "Teacher";
                 }
-
                 else if (_authHelper.ValidateAdmin(loginModel.EnrollmentNumber.Value, loginModel.Password))
                 {
-                    var token = _jwtTokenHelper.GenerateToken(loginModel.EnrollmentNumber.Value, "Admin");
+                    role = "Admin";
+                }
+
+                if (role != null)
+                {
+                    var token = _jwtTokenHelper.GenerateToken(loginModel.EnrollmentNumber.Value, role);
+                    var refreshToken = _jwtTokenHelper.GenerateRefreshToken();
+
+                    // Save the refresh token
+                    _authHelper.SaveRefreshToken(loginModel.EnrollmentNumber.Value, role, refreshToken, DateTime.Now.AddDays(7));
+
                     return Ok(new
                     {
                         token,
+                        refreshToken,
                         id = loginModel.EnrollmentNumber.Value,
-                        role = "Admin"
+                        role
                     });
                 }
             }
 
-
             return Unauthorized(new { message = "Invalid login credentials" });
         }
+
+
+
+
+
+        [HttpPost("refresh")]
+        public IActionResult Refresh([FromBody] LoginModel refreshModel)
+        {
+            if (string.IsNullOrEmpty(refreshModel.Password) || refreshModel.EnrollmentNumber == null)
+            {
+                return BadRequest(new { message = "Invalid request" });
+            }
+
+            var userId = refreshModel.EnrollmentNumber.Value;
+            string role = refreshModel.Password;
+
+            if (_authHelper.ValidateRefreshToken(refreshModel.Password, userId, role))
+            {
+                var newAccessToken = _jwtTokenHelper.GenerateToken(userId, role);
+                var newRefreshToken = _jwtTokenHelper.GenerateRefreshToken();
+
+                
+                _authHelper.RevokeRefreshToken(refreshModel.Password);
+                _authHelper.SaveRefreshToken(userId, role, newRefreshToken, DateTime.Now.AddDays(7));
+
+                return Ok(new
+                {
+                    accessToken = newAccessToken,
+                    refreshToken = newRefreshToken
+                });
+            }
+
+            return Unauthorized(new { message = "Invalid or expired refresh token" });
+        }
+
     }
 }
