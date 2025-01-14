@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
@@ -17,6 +18,7 @@ namespace Project_sms.Controllers
         }
 
         [HttpGet("{SectionId}")]
+        [Authorize(Roles ="Student,Admin")]
         public IActionResult GetTimeTable(int SectionId)
         {
             var subject = _timeTableDBH.GetTimeTableById(SectionId);

@@ -1,21 +1,20 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.Configuration.UserSecrets;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using System.Text;
+using System.Security.Claims;
 using Project_sms;
 using Project_sms.DataBase_Helper;
-using System.Security.Claims;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
-
 builder.Services.AddControllers();
-
 builder.Services.AddScoped<AuthHelper>();
 builder.Services.AddScoped<JwtTokenHelper>();
-
-
 
 var key = "ThisIsASecretKeyThatIsLongEnoughToBeSecure";
 
@@ -43,8 +42,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("AdminPolicy", policy => policy.RequireRole("Admin"));
 });
 
-
-
 builder.Services.AddSingleton<RegisterStudentDBH>();
 builder.Services.AddSingleton<DatabaseHelper>(provider =>
 {
@@ -57,6 +54,7 @@ builder.Services.AddSingleton<heplSupportDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new heplSupportDBH(connectionString);
 });
+
 builder.Services.AddScoped<StateRepository>(provider =>
 {
     var configuration = provider.GetRequiredService<IConfiguration>();
@@ -77,14 +75,11 @@ builder.Services.AddSingleton<DoubtStudentDBH>(provider =>
     return new DoubtStudentDBH(connectionString);
 });
 
-
-
 builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new LeaveApplicationDBH(connectionString);
 });
-
 
 // LeaveApplicationsTeacher
 
@@ -200,7 +195,6 @@ builder.Services.AddSingleton<CourseTopicDBH>(provider =>
     return new CourseTopicDBH(connectionString);
 });
 
-
 //Admin_Dashboard
 
 builder.Services.AddSingleton<Admin_DashboardDBH>(provider =>
@@ -210,17 +204,12 @@ builder.Services.AddSingleton<Admin_DashboardDBH>(provider =>
 });
 
 
-
-
 // TeachersNotification Builder
 builder.Services.AddSingleton<TeachersNotificationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new TeachersNotificationDBH(connectionString);
 });
-
-
-
 
 // studentsNotification Builder
 
@@ -230,15 +219,8 @@ builder.Services.AddSingleton<StudentsNotificationDBH>(provider =>
     return new StudentsNotificationDBH(connectionString);
 });
 
-
-
-
-
-
-
 // CreateAdmin Builder
 builder.Services.AddSingleton<CreateAdminDBH>();
-
 
 builder.Services.AddSingleton<ClassTeacherAssignmentDBH>(provider =>
 {
@@ -246,27 +228,14 @@ builder.Services.AddSingleton<ClassTeacherAssignmentDBH>(provider =>
     return new ClassTeacherAssignmentDBH(connectionString);
 });
 
-
-
-
-
-
-
-
-// Teacher Builder
-
 builder.Services.AddSingleton<TeacherDBH>();
 
-
-
-
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+// Configure Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -275,9 +244,13 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+app.UseCors(options =>
+    options.AllowAnyOrigin()
+           .AllowAnyMethod()
+           .AllowAnyHeader());
 
-app.UseCors(option=>option.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
 
