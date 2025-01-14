@@ -63,24 +63,25 @@ namespace Project_sms.Controllers
 
 
         [HttpPost("refresh")]
-        public IActionResult Refresh([FromBody] LoginModel refreshModel)
+        public IActionResult Refresh([FromBody] RefreshTokenModel refreshModel)
         {
-            if (string.IsNullOrEmpty(refreshModel.Password) || refreshModel.EnrollmentNumber == null)
+            if (refreshModel == null || refreshModel.EnrollmentNumber == 0 || string.IsNullOrEmpty(refreshModel.RefreshToken))
             {
                 return BadRequest(new { message = "Invalid request" });
             }
 
-            var userId = refreshModel.EnrollmentNumber.Value;
-            string role = refreshModel.Password;
+            var userId = refreshModel.EnrollmentNumber;
 
-            if (_authHelper.ValidateRefreshToken(refreshModel.Password, userId, role))
+            // Validate the provided refresh token
+            if (_authHelper.ValidateRefreshToken(refreshModel.RefreshToken, userId))
             {
-                var newAccessToken = _jwtTokenHelper.GenerateToken(userId, role);
+                // Generate new tokens
+                var newAccessToken = _jwtTokenHelper.GenerateToken(userId, "User"); // Pass appropriate role here
                 var newRefreshToken = _jwtTokenHelper.GenerateRefreshToken();
 
-                
-                _authHelper.RevokeRefreshToken(refreshModel.Password);
-                _authHelper.SaveRefreshToken(userId, role, newRefreshToken, DateTime.Now.AddDays(7));
+                // Revoke the old refresh token and save the new one
+                _authHelper.RevokeRefreshToken(refreshModel.RefreshToken);
+                _authHelper.SaveRefreshToken(userId, "User", newRefreshToken, DateTime.Now.AddDays(7));
 
                 return Ok(new
                 {
@@ -91,6 +92,7 @@ namespace Project_sms.Controllers
 
             return Unauthorized(new { message = "Invalid or expired refresh token" });
         }
+
 
     }
 }

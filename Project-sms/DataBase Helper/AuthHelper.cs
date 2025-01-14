@@ -64,35 +64,45 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
-                string query = "INSERT INTO RefreshTokens (Token, UserId, Role, ExpiryDate, CreatedDate, IsRevoked) VALUES (@Token, @UserId, @Role, @ExpiryDate, GETDATE(), 0)";
+                string query = @"
+            INSERT INTO RefreshTokens (UserId, Role, Token, ExpiryDate, IsRevoked, CreatedDate) 
+            VALUES (@UserId, @Role, @Token, @ExpiryDate, 0, @CreatedDate)";
                 SqlCommand command = new SqlCommand(query, connection);
-                command.Parameters.AddWithValue("@Token", refreshToken);
                 command.Parameters.AddWithValue("@UserId", userId);
                 command.Parameters.AddWithValue("@Role", role);
+                command.Parameters.AddWithValue("@Token", refreshToken);
                 command.Parameters.AddWithValue("@ExpiryDate", expiryDate);
+                command.Parameters.AddWithValue("@CreatedDate", DateTime.Now);
 
                 connection.Open();
                 command.ExecuteNonQuery();
             }
         }
 
-        public bool ValidateRefreshToken(string refreshToken, int userId, string role)
+
+
+        public bool ValidateRefreshToken(string refreshToken, int userId)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 string query = @"
-                SELECT COUNT(1) 
-                FROM RefreshTokens 
-                WHERE Token = @Token AND UserId = @UserId AND Role = @Role AND ExpiryDate > GETDATE() AND IsRevoked = 0";
+            SELECT COUNT(1) 
+            FROM RefreshTokens 
+            WHERE Token = @Token 
+              AND UserId = @UserId 
+              AND ExpiryDate > GETDATE() 
+              AND IsRevoked = 0";
                 SqlCommand command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@Token", refreshToken);
                 command.Parameters.AddWithValue("@UserId", userId);
-                command.Parameters.AddWithValue("@Role", role);
 
                 connection.Open();
-                return (int)command.ExecuteScalar() == 1;
+                int result = (int)command.ExecuteScalar();
+                return result == 1;
             }
         }
+
+
 
         public void RevokeRefreshToken(string refreshToken)
         {
@@ -105,8 +115,7 @@ namespace Project_sms.DataBase_Helper
                 connection.Open();
                 command.ExecuteNonQuery();
             }
-
-
         }
+
     }
 }
