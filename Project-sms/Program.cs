@@ -127,6 +127,12 @@ builder.Services.AddSingleton<SectionDBH>(provider =>
     return new SectionDBH(connectionString);
 });
 
+builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuestionOptionDBH(connectionString);
+});
+
 
 // Subject Builder
 builder.Services.AddSingleton<SubjectDBH>(provider =>
