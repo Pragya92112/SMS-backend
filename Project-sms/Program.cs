@@ -176,20 +176,12 @@ builder.Services.AddSingleton<StudentTimeTableDetailsDBH>(provider =>
 
 // Question Builder
 
-builder.Services.AddSingleton<QuestionDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new QuestionDBH(connectionString);
-});
+
 
 
 // QuestionOption Builder
 
-builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-    return new QuestionOptionDBH(connectionString);
-});
+
 
 
 // CourseTopics Builder
