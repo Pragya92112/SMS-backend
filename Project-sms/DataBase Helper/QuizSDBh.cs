@@ -19,7 +19,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT QuizID, QuizTitle, QuizDescription, SubjectId FROM QuizS WHERE SubjectId = @SubjectId", conn);
+                SqlCommand cmd = new SqlCommand("SELECT QuizID, QuizTitle, QuizDescription, SubjectId FROM QuizDescription WHERE SubjectId = @SubjectId", conn);
                 cmd.Parameters.AddWithValue("@SubjectId", SubjectId);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -44,7 +44,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO QuizS (QuizTitle, QuizDescription,SubjectId) VALUES (@QuizTitle, @QuizDescription,@SubjectId)", conn);
+                SqlCommand cmd = new SqlCommand("INSERT INTO QuizDescription (QuizTitle, QuizDescription,SubjectId) VALUES (@QuizTitle, @QuizDescription,@SubjectId)", conn);
                 cmd.Parameters.AddWithValue("@QuizTitle", quiz.QuizTitle);
                 cmd.Parameters.AddWithValue("@QuizDescription", quiz.QuizDescription);
                 cmd.Parameters.AddWithValue("@SubjectId", quiz.SubjectId);
@@ -57,7 +57,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("DELETE FROM QuizS WHERE QuizID = @QuizID", conn);
+                SqlCommand cmd = new SqlCommand("DELETE FROM QuizDescription WHERE QuizID = @QuizID", conn);
                 cmd.Parameters.AddWithValue("@QuizID", QuizID);
                 conn.Open();
                 cmd.ExecuteNonQuery();
@@ -72,7 +72,7 @@ namespace Project_sms.DataBase_Helper
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("SELECT QuizID,QuizTitle,QuizDescription,SubjectId FROM QuizS WHERE QuizID = @QuizID", conn);
+                SqlCommand cmd = new SqlCommand("SELECT QuizID,QuizTitle,QuizDescription,SubjectId FROM QuizDescription WHERE QuizID = @QuizID", conn);
                 cmd.Parameters.AddWithValue("@QuizID", QuizID);
                 conn.Open();
                 SqlDataReader reader = cmd.ExecuteReader();
@@ -97,7 +97,7 @@ namespace Project_sms.DataBase_Helper
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
-                SqlCommand cmd = new SqlCommand("UPDATE QuizS SET QuizTitle = @QuizTitle,QuizDescription = @QuizDescription WHERE QuizID = @QuizID", conn);
+                SqlCommand cmd = new SqlCommand("UPDATE QuizDescription SET QuizTitle = @QuizTitle,QuizDescription = @QuizDescription WHERE QuizID = @QuizID", conn);
                 cmd.Parameters.AddWithValue("@QuizID", quiz.QuizID);
                 cmd.Parameters.AddWithValue("@QuizTitle", quiz.QuizTitle);
                 cmd.Parameters.AddWithValue("@QuizDescription", quiz.QuizDescription);
