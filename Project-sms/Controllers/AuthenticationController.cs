@@ -76,12 +76,12 @@ namespace Project_sms.Controllers
             if (_authHelper.ValidateRefreshToken(refreshModel.RefreshToken, userId))
             {
                 // Generate new tokens
-                var newAccessToken = _jwtTokenHelper.GenerateToken(userId, "User"); // Pass appropriate role here
+                var newAccessToken = _jwtTokenHelper.GenerateToken(userId, "Student"); // Pass appropriate role here
                 var newRefreshToken = _jwtTokenHelper.GenerateRefreshToken();
 
                 // Revoke the old refresh token and save the new one
                 _authHelper.RevokeRefreshToken(refreshModel.RefreshToken);
-                _authHelper.SaveRefreshToken(userId, "User", newRefreshToken, DateTime.Now.AddDays(7));
+                _authHelper.SaveRefreshToken(userId, "Student", newRefreshToken, DateTime.Now.AddDays(7));
 
                 return Ok(new
                 {
