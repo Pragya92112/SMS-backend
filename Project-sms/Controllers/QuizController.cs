@@ -34,7 +34,7 @@ namespace Project_sms.Controllers
         public IActionResult DeleteCourseTopics(int QuizID)
         {
             _quizSDBh.DeleteQuizSById(QuizID);
-            return Ok(new { Message = "QuizS row deleted successfully" });
+            return Ok(new { Message = "QuizS row deleted successfully" });    
         }
 
         [HttpGet("row/{QuizID}")]
@@ -46,7 +46,7 @@ namespace Project_sms.Controllers
                 return NotFound(new { Message = "QuizS row not found" });
             }
             return Ok(timetableRow);
-        }
+        }  
 
 
         [HttpPut("{QuizID}")]
