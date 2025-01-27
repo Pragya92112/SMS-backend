@@ -60,5 +60,10 @@ namespace Project_sms.Controllers
             _quizSDBh.UpdateQuizS(quiz);
             return Ok(new { Message = "QuizS row updated successfully" });
         }
+
+
+
+
+
     }
 }

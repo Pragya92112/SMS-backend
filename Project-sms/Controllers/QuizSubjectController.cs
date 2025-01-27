@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using System.Data.SqlClient;
 
 namespace Project_sms.Controllers
 {
@@ -60,5 +61,58 @@ namespace Project_sms.Controllers
             _quizDBH.UpdateQuiz(quiz);
             return Ok(new { Message = "QuizSubject row updated successfully" });
         }
+
+
+
+
+        [HttpGet("GetQuizzesBySubjectId/{subjectId}")]
+        public IActionResult GetQuizzesBySubjectId(int subjectId)
+        {
+            try
+            {
+                var quizzes = _quizDBH.GetQuizzesBySubjectId(subjectId);
+                if (quizzes == null || !quizzes.Any())
+                {
+                    return NotFound($"No quizzes found for Subject ID: {subjectId}");
+                }
+                return Ok(quizzes);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, $"An error occurred: {ex.Message}");
+            }
+        }
+
+
+
+
+        
+        
+
+            [HttpGet("GetQuizDetailsWithQuestions/{quizId}")]
+            public IActionResult GetQuizDetailsWithQuestions(int quizId)
+            {
+                try
+                {
+                    var quizDetails = _quizDBH.GetQuizDetailsWithQuestions(quizId);
+                    if (quizDetails == null || quizDetails.Questions == null || quizDetails.Questions.Count == 0)
+                    {
+                        return NotFound($"Quiz with ID {quizId} not found or has no questions.");
+                    }
+
+                    return Ok(quizDetails);
+                }
+                catch (Exception ex)
+                {
+                    return StatusCode(500, $"An error occurred while fetching the quiz details: {ex.Message}");
+                }
+            }
+        }
+
+
+
+
     }
-}
+
+
+
