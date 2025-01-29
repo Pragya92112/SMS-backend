@@ -12,6 +12,30 @@ namespace Project_sms.DataBase_Helper
             _connectionString = connectionString;
         }
 
+        public bool HasAlreadySubmitted(int enrollmentNumber, int quizID)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                string query = @"
+                SELECT COUNT(*) 
+                FROM StudentQuizSubmissions 
+                WHERE EnrollmentNumber = @EnrollmentNumber 
+                AND QuizID = @QuizID";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@EnrollmentNumber", enrollmentNumber);
+                    command.Parameters.AddWithValue("@QuizID", quizID);
+
+                    connection.Open();
+                    int count = (int)command.ExecuteScalar();
+
+                    // Return true if count is greater than 0, meaning the student has already submitted the quiz
+                    return count > 0;
+                }
+            }
+        }
+
         public int SubmitQuiz(StudentQuizSubmission submission)
         {
             int submissionId;
@@ -104,5 +128,7 @@ namespace Project_sms.DataBase_Helper
                 return (bool)cmd.ExecuteScalar();
             }
         }
+
+
     }
 }

@@ -26,6 +26,12 @@ namespace Project_sms.Controllers
                     return BadRequest("Invalid quiz submission data.");
                 }
 
+                bool alreadySubmitted = _quizDBHelper.HasAlreadySubmitted(submission.EnrollmentNumber, submission.QuizID);
+                if (alreadySubmitted)
+                {
+                    return Conflict(new { Message = "You have already submitted this quiz." });
+                }
+
                 int submissionId = _quizDBHelper.SubmitQuiz(submission);
                 return Ok(new { Message = "Quiz submitted successfully!", SubmissionID = submissionId });
             }
