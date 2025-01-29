@@ -81,6 +81,12 @@ builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
     return new LeaveApplicationDBH(connectionString);
 });
 
+builder.Services.AddSingleton<QuizDBHelper>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuizDBHelper(connectionString);
+});
+
 // LeaveApplicationsTeacher
 
 builder.Services.AddSingleton<LeaveApplicationsTeacherDBH>(provider =>
@@ -132,8 +138,12 @@ builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new QuestionOptionDBH(connectionString);
 });
-
-
+//acedmic year
+builder.Services.AddSingleton<AcademicYearDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new AcademicYearDBH(connectionString);
+});
 // Subject Builder
 builder.Services.AddSingleton<SubjectDBH>(provider =>
 {
