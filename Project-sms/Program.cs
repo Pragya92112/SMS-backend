@@ -138,8 +138,12 @@ builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new QuestionOptionDBH(connectionString);
 });
-
-
+//acedmic year
+builder.Services.AddSingleton<AcademicYearDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new AcademicYearDBH(connectionString);
+});
 // Subject Builder
 builder.Services.AddSingleton<SubjectDBH>(provider =>
 {
