@@ -81,6 +81,12 @@ builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
     return new LeaveApplicationDBH(connectionString);
 });
 
+builder.Services.AddSingleton<QuizDBHelper>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new QuizDBHelper(connectionString);
+});
+
 // LeaveApplicationsTeacher
 
 builder.Services.AddSingleton<LeaveApplicationsTeacherDBH>(provider =>
