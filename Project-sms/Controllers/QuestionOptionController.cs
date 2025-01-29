@@ -28,7 +28,7 @@ namespace Project_sms.Controllers
             try
             {
                 _dbh.AddQuestionsWithOptions(request.QuizId, request.Questions);
-                return Ok(new {Mesaage= "Questions and options added successfully." });
+                return Ok(new {Message= "Questions and options added successfully." });
             }
             catch (Exception ex)
             {
