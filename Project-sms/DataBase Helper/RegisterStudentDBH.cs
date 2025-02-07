@@ -13,6 +13,9 @@ namespace Project_sms.DataBase_Helper
             _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
 
+        // Public property to expose the connection string
+        public string ConnectionString => _connectionString;
+
         public async Task<int> ExecuteNonQueryAsync(string query, Dictionary<string, object> parameters)
         {
             using (SqlConnection conn = new SqlConnection(_connectionString))
@@ -30,15 +33,12 @@ namespace Project_sms.DataBase_Helper
             }
         }
 
-        
-
         public async Task<DataTable> ExecuteQueryAsync(string query, Dictionary<string, object> parameters)
         {
             using (SqlConnection connection = new SqlConnection(_connectionString))
             {
                 using (SqlCommand command = new SqlCommand(query, connection))
                 {
-                    
                     if (parameters != null)
                     {
                         foreach (var param in parameters)
@@ -58,7 +58,5 @@ namespace Project_sms.DataBase_Helper
                 }
             }
         }
-
-        
     }
 }
