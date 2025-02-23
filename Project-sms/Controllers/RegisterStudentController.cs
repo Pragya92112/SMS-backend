@@ -560,7 +560,7 @@ namespace Project_sms.Controllers
 
             // Generate Absolute Image URLs
             string GetImageUrl(string fileName, string folder) =>
-                !string.IsNullOrEmpty(fileName) ? $"{Request.Scheme}://{Request.Host}/uploads/{folder}/{fileName}" : null;
+                !string.IsNullOrEmpty(fileName) ? $"{Request.Scheme}://{Request.Host}/{folder}/{fileName}" : null;
 
             var result = new
             {
