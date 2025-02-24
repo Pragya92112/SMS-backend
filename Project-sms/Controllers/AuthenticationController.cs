@@ -20,36 +20,21 @@ namespace Project_sms.Controllers
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginModel loginModel)
         {
-            if (loginModel.EnrollmentNumber.HasValue && !string.IsNullOrEmpty(loginModel.Password))
+            if (!string.IsNullOrEmpty(loginModel.Identifier) && !string.IsNullOrEmpty(loginModel.Password))
             {
-                string role = null;
-
-                if (_authHelper.ValidateStudent(loginModel.EnrollmentNumber.Value, loginModel.Password))
+                if (_authHelper.ValidateUser(loginModel.Identifier, loginModel.Password, out string role, out int userId))
                 {
-                    role = "Student";
-                }
-                else if (_authHelper.ValidateTeacher(loginModel.EnrollmentNumber.Value, loginModel.Password))
-                {
-                    role = "Teacher";
-                }
-                else if (_authHelper.ValidateAdmin(loginModel.EnrollmentNumber.Value, loginModel.Password))
-                {
-                    role = "Admin";
-                }
-
-                if (role != null)
-                {
-                    var token = _jwtTokenHelper.GenerateToken(loginModel.EnrollmentNumber.Value, role);
+                    var token = _jwtTokenHelper.GenerateToken(userId, role);
                     var refreshToken = _jwtTokenHelper.GenerateRefreshToken();
 
                     // Save the refresh token
-                    _authHelper.SaveRefreshToken(loginModel.EnrollmentNumber.Value, role, refreshToken, DateTime.Now.AddDays(7));
+                    _authHelper.SaveRefreshToken(userId, role, refreshToken, DateTime.Now.AddDays(7));
 
                     return Ok(new
                     {
                         token,
                         refreshToken,
-                        id = loginModel.EnrollmentNumber.Value,
+                        id = userId,
                         role
                     });
                 }
@@ -59,6 +44,20 @@ namespace Project_sms.Controllers
         }
 
 
+
+        [HttpPost("create-role")]
+        public IActionResult CreateRole([FromBody] RoleModel roleModel)
+        {
+            _authHelper.CreateRole(roleModel.RoleName);
+            return Ok(new { message = "Role created successfully" });
+        }
+
+        [HttpPost("assign-role")]
+        public IActionResult AssignRole([FromBody] AssignRoleModel assignRoleModel)
+        {
+            _authHelper.AssignRoleToAdmin(assignRoleModel.AdminId, assignRoleModel.RoleId);
+            return Ok(new { message = "Role assigned successfully" });
+        }
 
 
 
