@@ -191,6 +191,16 @@ builder.Services.AddSingleton<StudentTimeTableDetailsDBH>(provider =>
 });
 
 
+
+// Academic_Calendr
+
+builder.Services.AddSingleton<Academic_CalenderDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new Academic_CalenderDBH(connectionString);
+});
+
+
 // Question Builder
 
 
