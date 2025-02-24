@@ -75,6 +75,12 @@ builder.Services.AddSingleton<DoubtStudentDBH>(provider =>
     return new DoubtStudentDBH(connectionString);
 });
 
+builder.Services.AddSingleton<RoleDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new RoleDBH(connectionString);
+});
+
 builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
