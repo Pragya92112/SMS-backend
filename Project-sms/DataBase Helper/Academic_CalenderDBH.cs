@@ -133,6 +133,34 @@ namespace Project_sms.DataBase_Helper
 
 
 
+        public void AddMultipleAcademic_CalendarWithYear(int academicYearId, List<Academic_Calender> events)
+        {
+            using (SqlConnection conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                foreach (var ev in events)
+                {
+                    SqlCommand cmd = new SqlCommand(@"
+                INSERT INTO academic_calendar 
+                (AcademicYearID, term, event_name, event_date, event_type, description) 
+                VALUES 
+                (@AcademicYearID, @term, @event_name, @event_date, @event_type, @description)", conn);
+
+                    cmd.Parameters.AddWithValue("@AcademicYearID", academicYearId);
+                    cmd.Parameters.AddWithValue("@term", ev.term);
+                    cmd.Parameters.AddWithValue("@event_name", ev.event_name);
+                    cmd.Parameters.AddWithValue("@event_date", ev.event_date);
+                    cmd.Parameters.AddWithValue("@event_type", ev.event_type);
+                    cmd.Parameters.AddWithValue("@description", ev.description ?? string.Empty);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+
+
+
 
 
     }

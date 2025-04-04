@@ -602,5 +602,20 @@ namespace Project_sms.Controllers
 
 
 
+        [HttpGet("GetAdmissionReceiptPdf/{enrollmentNumber}")]
+        public IActionResult GetAdmissionReceiptPdf(int enrollmentNumber)
+        {
+            var receipt = _registerStudentDBH.GetStudentAdmissionReceipt(enrollmentNumber);
+            if (receipt == null)
+                return NotFound("Student not found.");
+
+            var pdfBytes = PdfHelper.GenerateAdmissionReceiptPdf(receipt);
+
+            return File(pdfBytes, "application/pdf", $"AdmissionReceipt_{receipt.EnrollmentNumber}.pdf");
+        }
+
+
+
+
     }
 }

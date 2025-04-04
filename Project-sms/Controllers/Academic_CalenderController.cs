@@ -34,13 +34,16 @@ namespace Project_sms.Controllers
             return Ok(calender);
         }
 
-
-        [HttpPost("Add Academic_Calender")]
-        public IActionResult AddRowAcademic_Calender([FromBody] Academic_Calender _Calender)
+        [HttpPost("AddAcademic_Calender")]
+        public IActionResult AddMultipleAcademic_Calendar([FromBody] AcademicCalendarBatchRequest request)
         {
-            _academic_CalenderDBH.Addacademic_calendar(_Calender);
-            return Ok(new { Message = "Academic_Calender added successfully" });
+            if (request == null || request.AcademicYearID <= 0 || request.Events == null || !request.Events.Any())
+                return BadRequest(new { Message = "Invalid or empty academic calendar data." });
+
+            _academic_CalenderDBH.AddMultipleAcademic_CalendarWithYear(request.AcademicYearID, request.Events);
+            return Ok(new { Message = $"{request.Events.Count} Academic_Calendar records added successfully for Academic Year ID: {request.AcademicYearID}" });
         }
+
 
 
 
@@ -63,6 +66,9 @@ namespace Project_sms.Controllers
             _academic_CalenderDBH.UpdateAcademic_Calender(_Calender);
             return Ok(new { Message = "Academic_Calender row updated successfully" });
         }
+
+
+
 
 
 

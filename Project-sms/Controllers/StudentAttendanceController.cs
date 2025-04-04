@@ -142,7 +142,33 @@ namespace Project_sms.Controllers
         }
 
 
+        [HttpGet("Admin/GetSectionAttendanceByDate")]
+        public IActionResult GetSectionAttendanceByDate(int sectionId, DateTime date)
+        {
+            if (sectionId <= 0 || date == default)
+                return BadRequest("Invalid section ID or date.");
 
+            var result = _attendanceDBH.GetAttendanceBySectionAndDate(sectionId, date);
+
+            if (result == null || !result.Any())
+                return NotFound("No attendance records found for the given section and date.");
+
+            return Ok(result);
+        }
+
+        [HttpPost("Admin/GetSectionAttendanceByDateRange")]
+        public IActionResult GetSectionAttendanceByDateRange([FromBody] SectionDateRangeRequest request)
+        {
+            if (request.SectionId <= 0 || request.FromDate == default || request.ToDate == default || request.FromDate > request.ToDate)
+                return BadRequest("Invalid date range or section ID.");
+
+            var result = _attendanceDBH.GetAttendanceBySectionAndRange(request.SectionId, request.FromDate, request.ToDate);
+
+            if (result == null || !result.Any())
+                return NotFound("No attendance records found for the given section and date range.");
+
+            return Ok(result);
+        }
 
 
     }
