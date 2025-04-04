@@ -263,5 +263,47 @@ namespace Project_sms.DataBase_Helper
         }
 
 
+
+        public List<StudentAttendance> GetStudentAttendanceByDateRange(int enrollmentNumber, DateTime fromDate, DateTime toDate)
+        {
+            var attendanceList = new List<StudentAttendance>();
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT AttendanceId, EnrollmentNumber, SectionId, AttendanceDate, IsPresent
+            FROM StudentAttendance
+            WHERE EnrollmentNumber = @EnrollmentNumber
+              AND CAST(AttendanceDate AS DATE) BETWEEN @FromDate AND @ToDate
+            ORDER BY AttendanceDate";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@EnrollmentNumber", enrollmentNumber);
+                    command.Parameters.AddWithValue("@FromDate", fromDate.Date);
+                    command.Parameters.AddWithValue("@ToDate", toDate.Date);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            attendanceList.Add(new StudentAttendance
+                            {
+                                AttendanceId = reader.GetInt32(0),
+                                EnrollmentNumber = reader.GetInt32(1),
+                                SectionId = reader.GetInt32(2),
+                                AttendanceDate = reader.GetDateTime(3),
+                                IsPresent = reader.GetBoolean(4)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return attendanceList;
+        }
+
+
     }
 }

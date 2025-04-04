@@ -139,6 +139,13 @@ builder.Services.AddSingleton<SectionDBH>(provider =>
     return new SectionDBH(connectionString);
 });
 
+// Section Builder
+builder.Services.AddSingleton<FeeStructureDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new FeeStructureDBH(connectionString);
+});
+
 builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

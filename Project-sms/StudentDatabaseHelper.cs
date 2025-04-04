@@ -1,4 +1,5 @@
 ﻿using Project_sms.Data;
+using System.Data;
 using System.Data.SqlClient;
 
 namespace Project_sms
@@ -105,8 +106,9 @@ namespace Project_sms
             return null;
         }
 
-
-
-
+        internal DataTable ExecuteStoredProcedure(string v, SqlParameter[] parameters)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

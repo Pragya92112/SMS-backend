@@ -124,6 +124,26 @@ namespace Project_sms.Controllers
             return Ok(summary);
         }
 
+        [HttpPost("GetStudentAttendanceByDateRange")]
+        public IActionResult GetStudentAttendanceByDateRange([FromBody] AttendanceDateRangeRequest request)
+        {
+            if (request == null || request.EnrollmentNumber <= 0 || request.FromDate == default || request.ToDate == default)
+                return BadRequest("Invalid request data.");
+
+            if (request.FromDate > request.ToDate)
+                return BadRequest("FromDate must be earlier than ToDate.");
+
+            var records = _attendanceDBH.GetStudentAttendanceByDateRange(request.EnrollmentNumber, request.FromDate, request.ToDate);
+
+            if (records == null || !records.Any())
+                return NotFound("No attendance records found for the given range.");
+
+            return Ok(records);
+        }
+
+
+
+
 
     }
 }
