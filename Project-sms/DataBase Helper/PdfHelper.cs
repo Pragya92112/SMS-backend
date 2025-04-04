@@ -7,10 +7,7 @@ namespace Project_sms.DataBase_Helper
     public class PdfHelper
     {
 
-        string schoolName = "SMS Public School";
-        string schoolAddress = "123 Main Street, NOIDA, UTTER PRADESG – 201318";
-        string affiliationNo = "CBSE Affiliation No: 1130456";
-
+       
         public static byte[] GenerateAdmissionReceiptPdf(StudentAdmissionReceipt student)
         {
             using (var stream = new MemoryStream())
@@ -27,9 +24,15 @@ namespace Project_sms.DataBase_Helper
                 var labelFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12);
                 var valueFont = FontFactory.GetFont(FontFactory.HELVETICA, 12);
 
-                // ───────────────────────────────────────
-                // HEADER SECTION (Logo + School Details)
-                // ───────────────────────────────────────
+                // School Details
+                string schoolName = "SMS Public School";
+                string schoolAddress = "123 Main Street, Noida, Uttar-Pardesh – 201318";
+                string affiliationNo = "CBSE Affiliation No: 1130456";
+                string receiptNo = $"SMS/{student.EnrollmentDate.Year}/{student.EnrollmentNumber}";
+
+                // ────────────────────────────────────────────────
+                // Header Table with Logo + School Info + Receipt No
+                // ────────────────────────────────────────────────
 
                 PdfPTable headerTable = new PdfPTable(2)
                 {
@@ -37,13 +40,13 @@ namespace Project_sms.DataBase_Helper
                 };
                 headerTable.SetWidths(new float[] { 20f, 80f });
 
-                // Load logo
+                // Logo Cell
                 string logoPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "school_logo.png");
+
                 if (File.Exists(logoPath))
                 {
                     Image logo = Image.GetInstance(logoPath);
                     logo.ScaleToFit(80f, 80f);
-
                     PdfPCell logoCell = new PdfPCell(logo)
                     {
                         Border = Rectangle.NO_BORDER,
@@ -65,21 +68,37 @@ namespace Project_sms.DataBase_Helper
                     headerTable.AddCell(logoCell);
                 }
 
-                // School Info
-                string schoolName = "SMS Public School";
-                string schoolAddress = "123 Main Street, NOIDA, UTTAR PRADESH – 201318";
-                string affiliationNo = "CBSE Affiliation No: 1130456";
-
+                // School Info + Receipt No Cell
                 var schoolDetails = new Paragraph();
                 schoolDetails.Add(new Phrase(schoolName + "\n", schoolNameFont));
                 schoolDetails.Add(new Phrase(schoolAddress + "\n", schoolAddressFont));
                 schoolDetails.Add(new Phrase(affiliationNo, affiliationFont));
 
-                PdfPCell schoolInfoCell = new PdfPCell(schoolDetails)
+                PdfPTable schoolDetailWithReceipt = new PdfPTable(2);
+                schoolDetailWithReceipt.SetWidths(new float[] { 70f, 30f });
+                schoolDetailWithReceipt.WidthPercentage = 100;
+
+                PdfPCell schoolLeft = new PdfPCell(schoolDetails)
                 {
                     Border = Rectangle.NO_BORDER,
                     HorizontalAlignment = Element.ALIGN_LEFT,
-                    VerticalAlignment = Element.ALIGN_MIDDLE,
+                    VerticalAlignment = Element.ALIGN_TOP
+                };
+
+                PdfPCell receiptCell = new PdfPCell(new Phrase($"Receipt No: {receiptNo}", labelFont))
+                {
+                    Border = Rectangle.NO_BORDER,
+                    HorizontalAlignment = Element.ALIGN_RIGHT,
+                    VerticalAlignment = Element.ALIGN_TOP,
+                    PaddingTop = 5f
+                };
+
+                schoolDetailWithReceipt.AddCell(schoolLeft);
+                schoolDetailWithReceipt.AddCell(receiptCell);
+
+                PdfPCell schoolInfoCell = new PdfPCell(schoolDetailWithReceipt)
+                {
+                    Border = Rectangle.NO_BORDER,
                     PaddingBottom = 10f
                 };
 
@@ -95,9 +114,9 @@ namespace Project_sms.DataBase_Helper
                 };
                 doc.Add(title);
 
-                // ───────────────────────────────────────
+                // ────────────────────────────────────────────────
                 // STUDENT INFO TABLE
-                // ───────────────────────────────────────
+                // ────────────────────────────────────────────────
 
                 PdfPTable table = new PdfPTable(2)
                 {
@@ -135,9 +154,9 @@ namespace Project_sms.DataBase_Helper
 
                 doc.Add(table);
 
-                // ───────────────────────────────────────
+                // ────────────────────────────────────────────────
                 // FOOTER SIGNATURE SECTION
-                // ───────────────────────────────────────
+                // ────────────────────────────────────────────────
 
                 doc.Add(new Paragraph("\n\n"));
 
