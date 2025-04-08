@@ -1,5 +1,7 @@
-﻿using System.Data.SqlClient;
-using System.Data;
+﻿using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Project_sms.Data;
 
 namespace Project_sms.DataBase_Helper
@@ -12,50 +14,105 @@ namespace Project_sms.DataBase_Helper
         {
             _connectionString = connectionString;
         }
-
-        // Method to get districts by state ID
-        public List<FeeStructureModel> GetFeeStructureByClassId(int ClassID)
+        public void Add(FeeStructure model)
         {
-            var feeStructures = new List<FeeStructureModel>();
+            using var connection = new SqlConnection(_connectionString);
+            var query = @"INSERT INTO FeeStructure (ClassId, AcademicYearId, AdmissionFee, MonthlyFeeAmount, LateFeePerMonth, DiscountAllowed) 
+                          VALUES (@ClassId, @AcademicYearId, @AdmissionFee, @MonthlyFeeAmount, @LateFeePerMonth, @DiscountAllowed)";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@ClassId", model.ClassId);
+            command.Parameters.AddWithValue("@AcademicYearId", model.AcademicYearId);
+            command.Parameters.AddWithValue("@AdmissionFee", model.AdmissionFee);
+            command.Parameters.AddWithValue("@MonthlyFeeAmount", model.MonthlyFeeAmount);
+            command.Parameters.AddWithValue("@LateFeePerMonth", model.LateFeePerMonth);
+            command.Parameters.AddWithValue("@DiscountAllowed", model.DiscountAllowed);
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                SqlCommand cmd = new SqlCommand("SELECT FeeStructureId, ClassID, AcademicYear ,MonthlyFee ,AdmissionFee ,LateFee FROM FeeStructure WHERE ClassID = @ClassID", conn);
-                cmd.Parameters.AddWithValue("@ClassID", ClassID);
-                conn.Open();
-                SqlDataReader reader = cmd.ExecuteReader();
-
-                while (reader.Read())
-                {
-                    feeStructures.Add(new FeeStructureModel
-                    {
-                        FeeStructureId = (int)reader["FeeStructureId"],
-                        ClassID = (int)reader["ClassID"],
-                        AcademicYear = (int)reader["AcademicYear"],
-                        MonthlyFee = Convert.ToDecimal(reader["MonthlyFee"]),
-                        AdmissionFee = Convert.ToDecimal(reader["AdmissionFee"]),
-                        LateFee = Convert.ToDecimal(reader["LateFee"]),
-
-
-                    });
-                }
-            }
-            return feeStructures;
+            connection.Open();
+            command.ExecuteNonQuery();
         }
 
-
-        // Method to add a new district
-        public void AddDistrict(District district)
+        public List<FeeStructure> GetAll()
         {
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            var list = new List<FeeStructure>();
+            using var connection = new SqlConnection(_connectionString);
+            var query = "SELECT * FROM FeeStructure";
+            using var command = new SqlCommand(query, connection);
+            connection.Open();
+            using var reader = command.ExecuteReader();
+            while (reader.Read())
             {
-                SqlCommand cmd = new SqlCommand("INSERT INTO Districts (DistrictName, StateId) VALUES (@DistrictName, @StateId)", conn);
-                cmd.Parameters.AddWithValue("@DistrictName", district.DistrictName);
-                cmd.Parameters.AddWithValue("@StateId", district.StateId);
-                conn.Open();
-                cmd.ExecuteNonQuery();
+                list.Add(new FeeStructure
+                {
+                    FeeStructureId = reader.GetInt32(0),
+                    ClassId = reader.GetInt32(1),
+                    AcademicYearId = reader.GetInt32(2),
+                    AdmissionFee = reader.GetDecimal(3),
+                    MonthlyFeeAmount = reader.GetDecimal(4),
+                    LateFeePerMonth = reader.GetDecimal(5),
+                    DiscountAllowed = reader.GetDecimal(6)
+                });
             }
+            return list;
+        }
+
+        public FeeStructure GetById(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var query = "SELECT * FROM FeeStructure WHERE FeeStructureId = @Id";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Id", id);
+
+            connection.Open();
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return new FeeStructure
+                {
+                    FeeStructureId = reader.GetInt32(0),
+                    ClassId = reader.GetInt32(1),
+                    AcademicYearId = reader.GetInt32(2),
+                    AdmissionFee = reader.GetDecimal(3),
+                    MonthlyFeeAmount = reader.GetDecimal(4),
+                    LateFeePerMonth = reader.GetDecimal(5),
+                    DiscountAllowed = reader.GetDecimal(6)
+                };
+            }
+            return null;
+        }
+
+        public void Update(FeeStructure model)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var query = @"UPDATE FeeStructure SET 
+                          ClassId = @ClassId,
+                          AcademicYearId = @AcademicYearId,
+                          AdmissionFee = @AdmissionFee,
+                          MonthlyFeeAmount = @MonthlyFeeAmount,
+                          LateFeePerMonth = @LateFeePerMonth,
+                          DiscountAllowed = @DiscountAllowed
+                          WHERE FeeStructureId = @FeeStructureId";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@ClassId", model.ClassId);
+            command.Parameters.AddWithValue("@AcademicYearId", model.AcademicYearId);
+            command.Parameters.AddWithValue("@AdmissionFee", model.AdmissionFee);
+            command.Parameters.AddWithValue("@MonthlyFeeAmount", model.MonthlyFeeAmount);
+            command.Parameters.AddWithValue("@LateFeePerMonth", model.LateFeePerMonth);
+            command.Parameters.AddWithValue("@DiscountAllowed", model.DiscountAllowed);
+            command.Parameters.AddWithValue("@FeeStructureId", model.FeeStructureId);
+
+            connection.Open();
+            command.ExecuteNonQuery();
+        }
+
+        public bool Delete(int id)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var query = "DELETE FROM FeeStructure WHERE FeeStructureId = @Id";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@Id", id);
+
+            connection.Open();
+            return command.ExecuteNonQuery() > 0;
         }
     }
 }
-

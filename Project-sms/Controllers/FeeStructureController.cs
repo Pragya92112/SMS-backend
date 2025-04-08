@@ -1,14 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Data.SqlClient;
-using System.Data;
+﻿using Microsoft.AspNetCore.Mvc;
 using Project_sms.Data;
 using Project_sms.DataBase_Helper;
+using System.Collections.Generic;
 
 namespace Project_sms.Controllers
 {
-   
     [ApiController]
+    [Route("api/[controller]")]
     public class FeeStructureController : ControllerBase
     {
         private readonly FeeStructureDBH _feeStructureDBH;
@@ -18,11 +16,42 @@ namespace Project_sms.Controllers
             _feeStructureDBH = feeStructureDBH;
         }
 
-        [HttpGet("GetFeeStructureBy{ClassId}")]
-        public IActionResult GetFeeStructure(int ClassId)
+        [HttpPost("AddFeeStructure")]
+        public IActionResult AddFeeStructure([FromBody] FeeStructure model)
         {
-            var section = _feeStructureDBH.GetFeeStructureByClassId(ClassId);
-            return Ok(section);
+            _feeStructureDBH.Add(model);
+            return Ok("Fee structure added successfully.");
+        }
+
+        [HttpGet("GetAllFeeStructure")]
+        public IActionResult GetAll()
+        {
+            var list = _feeStructureDBH.GetAll();
+            return Ok(list);
+        }
+
+        [HttpGet("GetByIdFeeStructure/{id}")]
+        public IActionResult GetById(int id)
+        {
+            var result = _feeStructureDBH.GetById(id);
+            return result != null ? Ok(result) : NotFound();
+        }
+
+        [HttpPut("UpdateFeeStructure/{id}")]
+        public IActionResult Update(int id, [FromBody] FeeStructure model)
+        {
+            if (id != model.FeeStructureId)
+                return BadRequest("ID mismatch");
+
+            _feeStructureDBH.Update(model);
+            return Ok("Fee structure updated successfully.");
+        }
+
+        [HttpDelete("DeleteFeeStructure/{id}")]
+        public IActionResult Delete(int id)
+        {
+            var result = _feeStructureDBH.Delete(id);
+            return result ? Ok("Deleted successfully.") : NotFound("Record not found");
         }
     }
 }

@@ -146,6 +146,13 @@ builder.Services.AddSingleton<FeeStructureDBH>(provider =>
     return new FeeStructureDBH(connectionString);
 });
 
+builder.Services.AddSingleton<FeeDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new FeeDBH(connectionString);
+});
+
+
 builder.Services.AddSingleton<QuestionOptionDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
@@ -170,6 +177,8 @@ builder.Services.AddSingleton<QuizDBH>(provider =>
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     return new QuizDBH(connectionString);
 });
+
+
 
 //Quiz Builder
 builder.Services.AddSingleton<QuizSDBh>(provider =>

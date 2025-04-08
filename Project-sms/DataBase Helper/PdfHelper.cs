@@ -143,5 +143,54 @@ namespace Project_sms.DataBase_Helper
                 return stream.ToArray();
             }
         }
+
+        public static byte[] GenerateAdmissionFeeReceiptPdf(AdmissionFeeReceiptModel model)
+        {
+            using var stream = new MemoryStream();
+            var doc = new Document(PageSize.A4, 40, 40, 60, 40);
+            PdfWriter.GetInstance(doc, stream);
+            doc.Open();
+
+            var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16);
+            var labelFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12);
+            var valueFont = FontFactory.GetFont(FontFactory.HELVETICA, 12);
+
+            var schoolName = "SMS Public School";
+            var schoolAddress = "123 Main Street, Noida, UP – 201318";
+            var affiliationNo = "CBSE Affiliation No: 1130456";
+
+            doc.Add(new Paragraph(schoolName, titleFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph(schoolAddress, valueFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph(affiliationNo, valueFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph("\n"));
+
+            doc.Add(new Paragraph("Admission Fee Receipt", titleFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph("\n"));
+
+            var table = new PdfPTable(2) { WidthPercentage = 100 };
+            table.DefaultCell.Border = Rectangle.NO_BORDER;
+
+            void AddRow(string label, string value)
+            {
+                table.AddCell(new Phrase(label, labelFont));
+                table.AddCell(new Phrase(value ?? "-", valueFont));
+            }
+
+            AddRow("Receipt No", model.ReceiptNo);
+            AddRow("Enrollment Number", model.EnrollmentNumber.ToString());
+            AddRow("Student Name", model.StudentName);
+            AddRow("Class", model.ClassName);
+            AddRow("Section", model.SectionName);
+            AddRow("Amount Paid", model.AmountPaid.ToString("C"));
+            AddRow("Payment Date", model.PaymentDate.ToString("dd-MM-yyyy"));
+
+            doc.Add(table);
+
+            doc.Add(new Paragraph("\n\n"));
+            doc.Add(new Paragraph("Signature of School Authority", labelFont) { Alignment = Element.ALIGN_RIGHT });
+
+            doc.Close();
+            return stream.ToArray();
+        }
     }
 }
