@@ -616,6 +616,66 @@ namespace Project_sms.Controllers
 
 
 
+        [HttpGet("GetAllStudents")]
+        public async Task<IActionResult> RegisterStudents()
+        {
+            string query = "SELECT EnrollmentNumber, StudentName, DateOfBirth, Gender, BloodGroup, " +
+                           "FathersName, MothersName, FatherOccupation, MotherOccupation, FamilyIncome,Mobile,Email,State,District,Pincode,Address, ImagePath,Class,SectionId,AcademicYear," +
+                           "StudentBirthCertificate, StudentAadharImg,FathersImg,FathersDocumentImg,MothersImg,MothersDocumentImg FROM RegisterStudent";
+
+            var parameters = new Dictionary<string, object>();
+
+            var StudentData = await _registerStudentDBH.ExecuteQueryAsync(query, parameters);
+
+            if (StudentData == null || StudentData.Rows.Count == 0)
+            {
+                return NotFound(new { Message = "No RegisterStudents found" });
+            }
+
+
+            var studentsList = new List<object>();
+
+
+            foreach (DataRow row in StudentData.Rows)
+            {
+                var students = new
+                {
+                    EnrollmentNumber = Convert.ToInt32(row["EnrollmentNumber"].ToString()),
+                    StudentName = row["StudentName"].ToString(),
+                    DateOfBirth = Convert.ToDateTime(row["DateOfBirth"]),
+                    Gender = row["Gender"].ToString(),
+                    BloodGroup = row["BloodGroup"].ToString(),
+                    FathersName = row["FathersName"].ToString(),
+                    MothersName = row["MothersName"].ToString(),
+                    FatherOccupation = row["FatherOccupation"].ToString(),
+                    MotherOccupation = row["MotherOccupation"].ToString(),
+                    FamilyIncome = row["FamilyIncome"].ToString(),
+                    Mobile = row["Mobile"].ToString(),
+                    Email = row["Email"].ToString(),
+                    State = row["State"].ToString(),
+                    District = row["District"].ToString(),
+                    Pincode = row["Pincode"].ToString(),
+                    Address = row["Address"].ToString(),
+                    ImagePath = row["ImagePath"].ToString(),
+                    Class = row["Class"].ToString(),
+                    SectionId = row["SectionId"].ToString(),
+                    AcademicYear = row["AcademicYear"].ToString(),
+                    StudentBirthCertificate = row["StudentBirthCertificate"].ToString(),
+                    StudentAadharImg = row["StudentAadharImg"].ToString(),
+                    FathersImg = row["FathersImg"].ToString(),
+                    FathersDocumentImg = row["FathersDocumentImg"].ToString(),
+                    MothersImg = row["MothersImg"].ToString(),
+                    MothersDocumentImg = row["MothersDocumentImg"].ToString(),
+                };
+
+                studentsList.Add(students);
+            }
+
+            return Ok(studentsList);
+        }
+
+
+
 
     }
 }
