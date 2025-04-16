@@ -81,6 +81,12 @@ builder.Services.AddSingleton<RoleDBH>(provider =>
     return new RoleDBH(connectionString);
 });
 
+builder.Services.AddSingleton<MonthlyFeeDBH>(provider =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    return new MonthlyFeeDBH(connectionString);
+});
+
 builder.Services.AddSingleton<LeaveApplicationDBH>(provider =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");

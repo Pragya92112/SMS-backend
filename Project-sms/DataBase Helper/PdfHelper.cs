@@ -192,5 +192,82 @@ namespace Project_sms.DataBase_Helper
             doc.Close();
             return stream.ToArray();
         }
+
+
+
+
+        public static byte[] GenerateMonthlyFeeReceiptPdf(MonthlyFeeReceiptDto model)
+        {
+            using var stream = new MemoryStream();
+            var doc = new Document(PageSize.A4, 40, 40, 60, 40);
+            PdfWriter.GetInstance(doc, stream);
+            doc.Open();
+
+            var titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 16);
+            var labelFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12);
+            var valueFont = FontFactory.GetFont(FontFactory.HELVETICA, 12);
+
+            var schoolName = "SMS Public School";
+            var schoolAddress = "123 Main Street, Noida, UP – 201318";
+            var affiliationNo = "CBSE Affiliation No: 1130456";
+
+            doc.Add(new Paragraph(schoolName, titleFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph(schoolAddress, valueFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph(affiliationNo, valueFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph("\n"));
+
+            doc.Add(new Paragraph("Monthly Fee Receipt", titleFont) { Alignment = Element.ALIGN_CENTER });
+            doc.Add(new Paragraph("\n"));
+
+            PdfPTable table = new PdfPTable(2) { WidthPercentage = 100 };
+            table.DefaultCell.Border = Rectangle.NO_BORDER;
+
+            void AddRow(string label, string value)
+            {
+                table.AddCell(new Phrase(label, labelFont));
+                table.AddCell(new Phrase(value ?? "-", valueFont));
+            }
+
+            var current = model.CurrentPayment;
+            var previous = model.PreviousPayment;
+
+            AddRow("Receipt No", current.ReceiptNo);
+            AddRow("Enrollment Number", current.EnrollmentNumber.ToString());
+            AddRow("Month", $"{current.MonthName} {current.Year}");
+            AddRow("Amount Paid", current.AmountPaid.ToString("C"));
+            AddRow("Late Fee", current.LateFee.ToString("C"));
+            AddRow("Discount", current.Discount.ToString("C"));
+            AddRow("Payment Date", current.PaymentDate.ToString("dd-MM-yyyy"));
+
+            doc.Add(table);
+            doc.Add(new Paragraph("\n"));
+
+            if (previous != null)
+            {
+                doc.Add(new Paragraph("Previous Month Payment Summary", labelFont));
+                PdfPTable prevTable = new PdfPTable(2) { WidthPercentage = 100 };
+                prevTable.DefaultCell.Border = Rectangle.NO_BORDER;
+
+                void AddPrevRow(string label, string value)
+                {
+                    prevTable.AddCell(new Phrase(label, labelFont));
+                    prevTable.AddCell(new Phrase(value ?? "-", valueFont));
+                }
+
+                AddPrevRow("Month", $"{previous.MonthName} {previous.Year}");
+                AddPrevRow("Receipt No", previous.ReceiptNo);
+                AddPrevRow("Amount Paid", previous.AmountPaid.ToString("C"));
+                AddPrevRow("Payment Date", previous.PaymentDate.ToString("dd-MM-yyyy"));
+
+                doc.Add(prevTable);
+                doc.Add(new Paragraph("\n"));
+            }
+
+            doc.Add(new Paragraph("Signature of School Authority", labelFont) { Alignment = Element.ALIGN_RIGHT });
+
+            doc.Close();
+            return stream.ToArray();
+        }
+
     }
 }

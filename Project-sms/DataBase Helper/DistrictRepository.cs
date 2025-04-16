@@ -12,10 +12,10 @@ namespace Project_sms.DataBase_Helper
             _connectionString = connectionString;
         }
 
-        // Method to get districts by state ID
+       
         public List<District> GetDistrictsByStateId(int stateId)
         {
-            var districts = new List<District>();
+            var districts = new List<District>(); 
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
