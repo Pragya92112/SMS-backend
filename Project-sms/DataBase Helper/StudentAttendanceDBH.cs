@@ -421,6 +421,43 @@ namespace Project_sms.DataBase_Helper
         }
 
 
+        public List<WeeklyAttendanceSummary> GetWeeklyAttendanceSummary()
+        {
+            var summaryList = new List<WeeklyAttendanceSummary>();
+
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT 
+                DATENAME(WEEKDAY, AttendanceDate) AS Day,
+                SUM(CASE WHEN IsPresent = 1 THEN 1 ELSE 0 END) AS TotalPresent,
+                SUM(CASE WHEN IsPresent = 0 THEN 1 ELSE 0 END) AS TotalAbsent
+            FROM StudentAttendance
+            GROUP BY DATENAME(WEEKDAY, AttendanceDate), DATEPART(WEEKDAY, AttendanceDate)
+            ORDER BY DATEPART(WEEKDAY, AttendanceDate)";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            summaryList.Add(new WeeklyAttendanceSummary
+                            {
+                                Day = reader.GetString(0),
+                                TotalPresent = reader.GetInt32(1),
+                                TotalAbsent = reader.GetInt32(2)
+                            });
+                        }
+                    }
+                }
+            }
+
+            return summaryList;
+        }
+
+
 
 
 

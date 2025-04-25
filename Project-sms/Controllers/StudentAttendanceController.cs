@@ -185,5 +185,15 @@ namespace Project_sms.Controllers
 
 
 
+
+        [HttpGet("Admin/GetWeeklyAttendanceSummary")]
+        public IActionResult GetWeeklyAttendanceSummary()
+        {
+            var summary = _attendanceDBH.GetWeeklyAttendanceSummary();
+            return Ok(summary);
+        }
+
+
+
     }
 }
