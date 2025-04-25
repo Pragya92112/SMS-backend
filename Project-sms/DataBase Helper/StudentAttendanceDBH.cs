@@ -386,5 +386,43 @@ namespace Project_sms.DataBase_Helper
         }
 
 
+        public DailyAttendanceSummary GetDailyAttendanceSummary(int sectionId, DateTime date)
+        {
+            using (var connection = new SqlConnection(_connectionString))
+            {
+                var query = @"
+            SELECT 
+                SUM(CASE WHEN IsPresent = 1 THEN 1 ELSE 0 END) AS TotalPresent,
+                SUM(CASE WHEN IsPresent = 0 THEN 1 ELSE 0 END) AS TotalAbsent
+            FROM StudentAttendance
+            WHERE SectionId = @SectionId AND CAST(AttendanceDate AS DATE) = @Date";
+
+                using (var command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.AddWithValue("@SectionId", sectionId);
+                    command.Parameters.AddWithValue("@Date", date.Date);
+
+                    connection.Open();
+                    using (var reader = command.ExecuteReader())
+                    {
+                        if (reader.Read())
+                        {
+                            return new DailyAttendanceSummary
+                            {
+                                TotalPresent = reader.IsDBNull(0) ? 0 : reader.GetInt32(0),
+                                TotalAbsent = reader.IsDBNull(1) ? 0 : reader.GetInt32(1)
+                            };
+                        }
+                    }
+                }
+            }
+
+            return new DailyAttendanceSummary { TotalPresent = 0, TotalAbsent = 0 };
+        }
+
+
+
+
+
     }
 }

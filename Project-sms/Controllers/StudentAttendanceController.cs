@@ -171,5 +171,19 @@ namespace Project_sms.Controllers
         }
 
 
+
+        [HttpGet("Admin/GetDailyAttendanceSummary")]
+        public IActionResult GetDailyAttendanceSummary(int sectionId, DateTime date)
+        {
+            if (sectionId <= 0 || date == default)
+                return BadRequest("Invalid section ID or date.");
+
+            var summary = _attendanceDBH.GetDailyAttendanceSummary(sectionId, date);
+
+            return Ok(summary);
+        }
+
+
+
     }
 }
