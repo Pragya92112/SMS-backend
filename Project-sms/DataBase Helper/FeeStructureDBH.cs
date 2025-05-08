@@ -31,29 +31,46 @@ namespace Project_sms.DataBase_Helper
             command.ExecuteNonQuery();
         }
 
-        public List<FeeStructure> GetAll()
+        public List<GETFeeStructureDTO> GetAll()
         {
-            var list = new List<FeeStructure>();
+            var list = new List<GETFeeStructureDTO>();
             using var connection = new SqlConnection(_connectionString);
-            var query = "SELECT * FROM FeeStructure";
+            var query = @"
+        SELECT 
+            fs.FeeStructureId,
+            fs.ClassId,
+            c.ClassName,
+            fs.academicYearId,
+            ay.yearName,
+            fs.AdmissionFee,
+            fs.MonthlyFeeAmount,
+            fs.LateFeePerMonth,
+            fs.DiscountAllowed
+        FROM FeeStructure fs
+        JOIN Classes c ON fs.ClassId = c.ClassId
+        JOIN AcademicYear ay ON fs.academicYearId = ay.academicYearId";
+
             using var command = new SqlCommand(query, connection);
             connection.Open();
             using var reader = command.ExecuteReader();
             while (reader.Read())
             {
-                list.Add(new FeeStructure
+                list.Add(new GETFeeStructureDTO
                 {
                     FeeStructureId = reader.GetInt32(0),
                     ClassId = reader.GetInt32(1),
-                    AcademicYearId = reader.GetInt32(2),
-                    AdmissionFee = reader.GetDecimal(3),
-                    MonthlyFeeAmount = reader.GetDecimal(4),
-                    LateFeePerMonth = reader.GetDecimal(5),
-                    DiscountAllowed = reader.GetDecimal(6)
+                    ClassName = reader.GetString(2),
+                    AcademicYearId = reader.GetInt32(3),
+                    AcademicYearName = reader.GetString(4),
+                    AdmissionFee = reader.GetDecimal(5),
+                    MonthlyFeeAmount = reader.GetDecimal(6),
+                    LateFeePerMonth = reader.GetDecimal(7),
+                    DiscountAllowed = reader.GetDecimal(8)
                 });
             }
             return list;
         }
+
 
         public FeeStructure GetById(int id)
         {
@@ -114,5 +131,35 @@ namespace Project_sms.DataBase_Helper
             connection.Open();
             return command.ExecuteNonQuery() > 0;
         }
+
+
+
+
+        public FeeStructure GetByClassId(int classId)
+        {
+            using var connection = new SqlConnection(_connectionString);
+            var query = "SELECT * FROM FeeStructure WHERE ClassId = @ClassId";
+            using var command = new SqlCommand(query, connection);
+            command.Parameters.AddWithValue("@ClassId", classId);
+
+            connection.Open();
+            using var reader = command.ExecuteReader();
+            if (reader.Read())
+            {
+                return new FeeStructure
+                {
+                    FeeStructureId = reader.GetInt32(0),
+                    ClassId = reader.GetInt32(1),
+                    AcademicYearId = reader.GetInt32(2),
+                    AdmissionFee = reader.GetDecimal(3),
+                    MonthlyFeeAmount = reader.GetDecimal(4),
+                    LateFeePerMonth = reader.GetDecimal(5),
+                    DiscountAllowed = reader.GetDecimal(6)
+                };
+            }
+            return null;
+        }
+
+
     }
 }

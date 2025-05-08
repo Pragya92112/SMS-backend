@@ -30,12 +30,13 @@ namespace Project_sms.Controllers
             return Ok(list);
         }
 
-        [HttpGet("GetByIdFeeStructure/{id}")]
-        public IActionResult GetById(int id)
+        [HttpGet("GetAllFeeStructures")]
+        public IActionResult GetAllFeeStructures()
         {
-            var result = _feeStructureDBH.GetById(id);
-            return result != null ? Ok(result) : NotFound();
+            var result = _feeStructureDBH.GetAll();
+            return Ok(result);
         }
+
 
         [HttpPut("UpdateFeeStructure/{id}")]
         public IActionResult Update(int id, [FromBody] FeeStructure model)
@@ -53,5 +54,14 @@ namespace Project_sms.Controllers
             var result = _feeStructureDBH.Delete(id);
             return result ? Ok("Deleted successfully.") : NotFound("Record not found");
         }
+
+
+        [HttpGet("GetByClassId/{classId}")]
+        public IActionResult GetByClassId(int classId)
+        {
+            var result = _feeStructureDBH.GetByClassId(classId);
+            return result != null ? Ok(result) : NotFound("Fee structure not found for the specified ClassId.");
+        }
+
     }
 }
