@@ -20,7 +20,8 @@ namespace Project_sms.Controllers
         public IActionResult AddFeeStructure([FromBody] FeeStructure model)
         {
             _feeStructureDBH.Add(model);
-            return Ok("Fee structure added successfully.");
+            return Ok(new { message = "Fee structure added successfully." });
+
         }
 
         [HttpGet("GetAllFeeStructure")]
